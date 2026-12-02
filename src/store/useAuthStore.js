@@ -73,3 +73,4 @@ export const useAuthStore = create((set) => ({
     set({ session: null, user: null });
   },
 }));
+

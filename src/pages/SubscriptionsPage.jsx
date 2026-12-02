@@ -175,11 +175,10 @@ export default function SubscriptionsPage() {
                         setExcludedItems([]);
                       }
                     }}
-                    className={`flex flex-col justify-between rounded-3xl border p-5 transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#244D34] bg-white ring-2 ring-[#244D34]/20 shadow-md"
-                        : "border-[#E4E1D2] bg-white/80 hover:border-[#244D34]/40"
-                    }`}
+                    className={`flex flex-col justify-between rounded-3xl border p-5 transition-all cursor-pointer ${isSelected
+                      ? "border-[#244D34] bg-white ring-2 ring-[#244D34]/20 shadow-md"
+                      : "border-[#E4E1D2] bg-white/80 hover:border-[#244D34]/40"
+                      }`}
                   >
                     <div>
                       <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-[#F4F2E8]">
@@ -226,11 +225,10 @@ export default function SubscriptionsPage() {
                         </span>
                       </div>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          isSelected
-                            ? "bg-[#244D34] text-[#FAF9F2]"
-                            : "bg-[#E2EBD4] text-[#1E3E2A]"
-                        }`}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${isSelected
+                          ? "bg-[#244D34] text-[#FAF9F2]"
+                          : "bg-[#E2EBD4] text-[#1E3E2A]"
+                          }`}
                       >
                         {isSelected ? "Selected" : "Choose"}
                       </span>
@@ -267,11 +265,10 @@ export default function SubscriptionsPage() {
                           key={opt.id}
                           type="button"
                           onClick={() => setFrequency(opt.id)}
-                          className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
-                            frequency === opt.id
-                              ? "border-[#244D34] bg-[#244D34] text-[#FAF9F2]"
-                              : "border-[#DDD9C8] bg-[#FAF9F2] text-[#435247]"
-                          }`}
+                          className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${frequency === opt.id
+                            ? "border-[#244D34] bg-[#244D34] text-[#FAF9F2]"
+                            : "border-[#DDD9C8] bg-[#FAF9F2] text-[#435247]"
+                            }`}
                         >
                           {opt.label}
                         </button>
@@ -290,11 +287,10 @@ export default function SubscriptionsPage() {
                             key={day}
                             type="button"
                             onClick={() => setDeliveryDay(day)}
-                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                              deliveryDay === day
-                                ? "border-[#244D34] bg-[#E2EBD4] text-[#193825]"
-                                : "border-[#DDD9C8] bg-white text-[#435247]"
-                            }`}
+                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${deliveryDay === day
+                              ? "border-[#244D34] bg-[#E2EBD4] text-[#193825]"
+                              : "border-[#DDD9C8] bg-white text-[#435247]"
+                              }`}
                           >
                             {day}
                           </button>
@@ -312,11 +308,10 @@ export default function SubscriptionsPage() {
                             key={win}
                             type="button"
                             onClick={() => setDeliverySlotLabel(win)}
-                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${
-                              deliverySlotLabel === win
-                                ? "border-[#244D34] bg-[#E2EBD4] text-[#193825]"
-                                : "border-[#DDD9C8] bg-white text-[#435247]"
-                            }`}
+                            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold cursor-pointer ${deliverySlotLabel === win
+                              ? "border-[#244D34] bg-[#E2EBD4] text-[#193825]"
+                              : "border-[#DDD9C8] bg-white text-[#435247]"
+                              }`}
                           >
                             {win}
                           </button>
@@ -342,11 +337,10 @@ export default function SubscriptionsPage() {
                             key={item}
                             type="button"
                             onClick={() => toggleExclusion(item)}
-                            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                              skipped
-                                ? "border-[#B43C2E] bg-[#FDF5F4] text-[#B43C2E]"
-                                : "border-[#DDD9C8] bg-[#FAF9F2] text-[#435247] hover:border-[#244D34]/40"
-                            }`}
+                            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${skipped
+                              ? "border-[#B43C2E] bg-[#FDF5F4] text-[#B43C2E]"
+                              : "border-[#DDD9C8] bg-[#FAF9F2] text-[#435247] hover:border-[#244D34]/40"
+                              }`}
                           >
                             {skipped ? `Skip: ${item}` : item}
                           </button>

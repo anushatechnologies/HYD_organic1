@@ -106,8 +106,8 @@ export const addressService = {
             addr.id === input.id
               ? { ...addr, ...input, id: addr.id }
               : input.isDefault
-              ? { ...addr, isDefault: false }
-              : addr
+                ? { ...addr, isDefault: false }
+                : addr
           );
         } else {
           const newAddr = {

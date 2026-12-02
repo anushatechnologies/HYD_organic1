@@ -23,3 +23,4 @@ grant select, insert, update, delete on public.user_subscriptions to authenticat
 -- RPC execution grants
 grant execute on function public.place_order(uuid, text, text, text, jsonb) to authenticated;
 grant execute on function public.cancel_my_order(uuid) to authenticated;
+

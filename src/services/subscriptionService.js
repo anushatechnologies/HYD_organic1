@@ -1,6 +1,6 @@
 import { SEED_SUBSCRIPTIONS } from "@/data/seedOrders";
 import { SUBSCRIPTION_PLANS } from "@/data/subscriptions";
-import { supabase } from "@/lib/supabase";
+import { supabase, resolveMediaUrl } from "@/lib/supabase";
 import { readStorage, simulateRequest, writeStorage } from "./apiClient";
 
 const SUBSCRIPTIONS_KEY = "hyd_organic_subscriptions_v1";
@@ -25,7 +25,7 @@ function mapPlanRow(row) {
     weeklyPrice: row.weekly_price,
     biweeklyPrice: row.biweekly_price,
     mrp: row.mrp,
-    image: row.image,
+    image: resolveMediaUrl(row.image),
     badge: row.badge ?? undefined,
     includedHighlights: row.included_highlights ?? [],
     sampleBasket: row.sample_basket ?? [],

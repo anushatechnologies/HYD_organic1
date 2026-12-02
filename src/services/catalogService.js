@@ -1,6 +1,6 @@
 import { CATEGORIES } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
-import { supabase } from "@/lib/supabase";
+import { supabase, resolveMediaUrl } from "@/lib/supabase";
 import { ServiceError, simulateRequest } from "./apiClient";
 
 function mapCategoryRow(row) {
@@ -10,7 +10,7 @@ function mapCategoryRow(row) {
     name: row.name,
     localSubtitle: row.local_subtitle,
     description: row.description,
-    image: row.image,
+    image: resolveMediaUrl(row.image),
     accentColor: row.accent_color,
     featured: Boolean(row.featured),
   };
@@ -36,7 +36,7 @@ function mapProductRow(row) {
     categorySlug: row.category_slug,
     shortDescription: row.short_description,
     description: row.description,
-    images: Array.isArray(row.images) ? row.images : [],
+    images: Array.isArray(row.images) ? row.images.map(resolveMediaUrl) : [],
     defaultVariantId: row.default_variant_id ?? variants[0]?.id,
     variants,
     tags: row.tags ?? [],

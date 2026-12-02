@@ -23,3 +23,15 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+export const STORAGE_BUCKET = "product-images";
+
+export function resolveMediaUrl(pathOrUrl) {
+  if (!pathOrUrl) return "";
+  if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://") || pathOrUrl.startsWith("/")) {
+    return pathOrUrl;
+  }
+  if (!supabase) return `/${pathOrUrl}`;
+  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(pathOrUrl);
+  return data?.publicUrl || `/${pathOrUrl}`;
+}
