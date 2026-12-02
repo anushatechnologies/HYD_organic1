@@ -4,6 +4,7 @@ import { ArrowRight, PackageCheck, RotateCcw } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { orderService } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatINR } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ const STATUS_DISPLAY = {
 export default function OrdersPage() {
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +53,7 @@ export default function OrdersPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, userId]);
 
   const handleReorder = (order) => {
     for (const item of order.items) {

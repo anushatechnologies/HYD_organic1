@@ -3,13 +3,16 @@ import {
   ChevronDown,
   Heart,
   Leaf,
+  LogOut,
   MapPin,
   PackageCheck,
   ShoppingBag,
+  User,
 } from "lucide-react";
 import { computeCartTotals, useCartStore } from "@/store/useCartStore";
 import { useLocationStore } from "@/store/useLocationStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatINR } from "@/lib/utils";
 import { SearchBar } from "@/components/search/SearchBar";
 
@@ -30,6 +33,10 @@ export function Navbar() {
 
   const wishlistCount = useWishlistStore((s) => s.productIds.length);
   const wishlistHydrated = useWishlistStore((s) => s.hasHydrated);
+
+  const user = useAuthStore((s) => s.user);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const signOut = useAuthStore((s) => s.signOut);
 
   const totals = computeCartTotals(items, selectedLocation);
 
@@ -116,6 +123,28 @@ export function Navbar() {
             >
               <PackageCheck className="h-4 w-4" />
             </Link>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={signOut}
+                title={`Signed in as ${user.email} (click to sign out)`}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white px-3 text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden lg:inline">Sign Out</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openAuthModal}
+                aria-label="Sign in"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white px-3 text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sign In</span>
+              </button>
+            )}
 
             <button
               type="button"

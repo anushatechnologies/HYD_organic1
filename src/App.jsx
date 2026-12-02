@@ -5,6 +5,8 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LocationModal } from "@/components/location/LocationModal";
+import { AuthModal } from "@/components/auth/AuthModal";
+import { useAuthStore } from "@/store/useAuthStore";
 import { ErrorState } from "@/components/common/StateFeedback";
 import HomePage from "@/pages/HomePage";
 import ShopPage from "@/pages/ShopPage";
@@ -52,6 +54,13 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const initAuth = useAuthStore((s) => s.initAuth);
+
+  useEffect(() => {
+    const unsubscribe = initAuth();
+    return () => unsubscribe?.();
+  }, [initAuth]);
+
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -77,6 +86,7 @@ export default function App() {
         <MobileBottomNav />
         <CartDrawer />
         <LocationModal />
+        <AuthModal />
       </div>
     </BrowserRouter>
   );

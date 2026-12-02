@@ -1,6 +1,90 @@
 import { CATEGORIES } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
+import { supabase } from "@/lib/supabase";
 import { ServiceError, simulateRequest } from "./apiClient";
+
+function mapCategoryRow(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    localSubtitle: row.local_subtitle,
+    description: row.description,
+    image: row.image,
+    accentColor: row.accent_color,
+    featured: Boolean(row.featured),
+  };
+}
+
+function mapProductRow(row) {
+  const variants = [...(row.product_variants ?? [])]
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .map((v) => ({
+      id: v.id,
+      weightLabel: v.weight_label,
+      price: v.price,
+      mrp: v.mrp,
+      inStock: v.in_stock,
+      sku: v.sku,
+    }));
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    localName: row.local_name ?? undefined,
+    categorySlug: row.category_slug,
+    shortDescription: row.short_description,
+    description: row.description,
+    images: Array.isArray(row.images) ? row.images : [],
+    defaultVariantId: row.default_variant_id ?? variants[0]?.id,
+    variants,
+    tags: row.tags ?? [],
+    ingredients: row.ingredients ?? [],
+    nutrition: Array.isArray(row.nutrition) ? row.nutrition : [],
+    sourcing: row.sourcing ?? {},
+    storageTips: row.storage_tips,
+    isFeatured: Boolean(row.is_featured),
+    isBestseller: Boolean(row.is_bestseller),
+    isSeasonal: Boolean(row.is_seasonal),
+    harvestedToday: Boolean(row.harvested_today),
+  };
+}
+
+async function fetchCategoriesSource() {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("categories")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        return data.map(mapCategoryRow);
+      }
+    } catch {
+      // Fallback to local categories
+    }
+  }
+  return CATEGORIES;
+}
+
+async function fetchProductsSource() {
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*, product_variants(*)")
+        .eq("is_active", true);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = data.map(mapProductRow).filter((p) => p.variants.length > 0);
+        if (mapped.length > 0) return mapped;
+      }
+    } catch {
+      // Fallback to local products
+    }
+  }
+  return PRODUCTS;
+}
 
 function scoreMatch(product, query) {
   const q = query.trim().toLowerCase();
@@ -33,135 +117,143 @@ function scoreMatch(product, query) {
 
 export const catalogService = {
   async getCategories() {
-    return simulateRequest(() => CATEGORIES, { delayMs: 120 });
+    return fetchCategoriesSource();
   },
 
   async getCategoryBySlug(slug) {
-    return simulateRequest(
-      () => CATEGORIES.find((c) => c.slug === slug),
-      { delayMs: 100 }
-    );
+    const cats = await fetchCategoriesSource();
+    return cats.find((c) => c.slug === slug);
   },
 
   async getProducts(params = {}) {
-    return simulateRequest(
-      () => {
-        if (params.simulateError) {
-          throw new ServiceError("Could not refresh today's harvest catalog.", 503, true);
+    if (params.simulateError) {
+      return simulateRequest(() => {
+        throw new ServiceError("Could not refresh today's harvest catalog.", 503, true);
+      });
+    }
+
+    let results = [...(await fetchProductsSource())];
+
+    if (params.categorySlug && params.categorySlug !== "all") {
+      results = results.filter((p) => p.categorySlug === params.categorySlug);
+    }
+
+    if (params.featuredOnly) {
+      results = results.filter((p) => p.isFeatured);
+    }
+
+    if (params.bestsellersOnly) {
+      results = results.filter((p) => p.isBestseller);
+    }
+
+    if (params.harvestedTodayOnly) {
+      results = results.filter((p) => p.harvestedToday);
+    }
+
+    if (params.search && params.search.trim().length > 0) {
+      const scored = results
+        .map((product) => ({ product, score: scoreMatch(product, params.search) }))
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score);
+      results = scored.map((entry) => entry.product);
+    }
+
+    const getDefaultPrice = (p) => {
+      const v = p.variants.find((item) => item.id === p.defaultVariantId) ?? p.variants[0];
+      return v?.price ?? 0;
+    };
+
+    const getDefaultDiscount = (p) => {
+      const v = p.variants.find((item) => item.id === p.defaultVariantId) ?? p.variants[0];
+      if (!v || v.mrp <= v.price) return 0;
+      return ((v.mrp - v.price) / v.mrp) * 100;
+    };
+
+    switch (params.sort) {
+      case "price-asc":
+        results.sort((a, b) => getDefaultPrice(a) - getDefaultPrice(b));
+        break;
+      case "price-desc":
+        results.sort((a, b) => getDefaultPrice(b) - getDefaultPrice(a));
+        break;
+      case "discount":
+        results.sort((a, b) => getDefaultDiscount(b) - getDefaultDiscount(a));
+        break;
+      case "featured":
+      default:
+        if (!params.search) {
+          results.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
         }
+        break;
+    }
 
-        let results = [...PRODUCTS];
-
-        if (params.categorySlug && params.categorySlug !== "all") {
-          results = results.filter((p) => p.categorySlug === params.categorySlug);
-        }
-
-        if (params.featuredOnly) {
-          results = results.filter((p) => p.isFeatured);
-        }
-
-        if (params.bestsellersOnly) {
-          results = results.filter((p) => p.isBestseller);
-        }
-
-        if (params.harvestedTodayOnly) {
-          results = results.filter((p) => p.harvestedToday);
-        }
-
-        if (params.search && params.search.trim().length > 0) {
-          const scored = results
-            .map((product) => ({ product, score: scoreMatch(product, params.search) }))
-            .filter((entry) => entry.score > 0)
-            .sort((a, b) => b.score - a.score);
-          results = scored.map((entry) => entry.product);
-        }
-
-        const getDefaultPrice = (p) => {
-          const v = p.variants.find((item) => item.id === p.defaultVariantId) ?? p.variants[0];
-          return v?.price ?? 0;
-        };
-
-        const getDefaultDiscount = (p) => {
-          const v = p.variants.find((item) => item.id === p.defaultVariantId) ?? p.variants[0];
-          if (!v || v.mrp <= v.price) return 0;
-          return ((v.mrp - v.price) / v.mrp) * 100;
-        };
-
-        switch (params.sort) {
-          case "price-asc":
-            results.sort((a, b) => getDefaultPrice(a) - getDefaultPrice(b));
-            break;
-          case "price-desc":
-            results.sort((a, b) => getDefaultPrice(b) - getDefaultPrice(a));
-            break;
-          case "discount":
-            results.sort((a, b) => getDefaultDiscount(b) - getDefaultDiscount(a));
-            break;
-          case "featured":
-          default:
-            if (!params.search) {
-              results.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
-            }
-            break;
-        }
-
-        return results;
-      },
-      { delayMs: 160 }
-    );
+    return results;
   },
 
   async searchSuggestions(query) {
-    return simulateRequest(
-      () => {
-        const q = query.trim().toLowerCase();
-        if (!q) {
-          return {
-            products: PRODUCTS.filter((p) => p.isBestseller).slice(0, 5),
-            categories: CATEGORIES.slice(0, 4),
-          };
-        }
+    const [allProducts, allCategories] = await Promise.all([
+      fetchProductsSource(),
+      fetchCategoriesSource(),
+    ]);
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return {
+        products: allProducts.filter((p) => p.isBestseller).slice(0, 5),
+        categories: allCategories.slice(0, 4),
+      };
+    }
 
-        const matchedProducts = PRODUCTS.map((product) => ({
-          product,
-          score: scoreMatch(product, q),
-        }))
-          .filter((item) => item.score > 0)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 6)
-          .map((item) => item.product);
+    const matchedProducts = allProducts
+      .map((product) => ({
+        product,
+        score: scoreMatch(product, q),
+      }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map((item) => item.product);
 
-        const matchedCategories = CATEGORIES.filter(
-          (c) =>
-            c.name.toLowerCase().includes(q) ||
-            c.localSubtitle.toLowerCase().includes(q) ||
-            c.slug.includes(q)
-        ).slice(0, 3);
+    const matchedCategories = allCategories
+      .filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          c.localSubtitle.toLowerCase().includes(q) ||
+          c.slug.includes(q)
+      )
+      .slice(0, 3);
 
-        return { products: matchedProducts, categories: matchedCategories };
-      },
-      { delayMs: 80 }
-    );
+    return { products: matchedProducts, categories: matchedCategories };
   },
 
   async getProductBySlug(slug) {
-    return simulateRequest(() => PRODUCTS.find((p) => p.slug === slug), { delayMs: 120 });
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*, product_variants(*)")
+          .eq("slug", slug)
+          .eq("is_active", true)
+          .maybeSingle();
+        if (!error && data) {
+          const mapped = mapProductRow(data);
+          if (mapped.variants.length > 0) return mapped;
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+    return PRODUCTS.find((p) => p.slug === slug);
   },
 
   async getRelatedProducts(product) {
-    return simulateRequest(
-      () =>
-        PRODUCTS.filter(
-          (p) => p.id !== product.id && p.categorySlug === product.categorySlug
+    const all = await fetchProductsSource();
+    return all
+      .filter((p) => p.id !== product.id && p.categorySlug === product.categorySlug)
+      .concat(
+        all.filter(
+          (p) => p.id !== product.id && p.categorySlug !== product.categorySlug && p.isBestseller
         )
-          .concat(
-            PRODUCTS.filter(
-              (p) => p.id !== product.id && p.categorySlug !== product.categorySlug && p.isBestseller
-            )
-          )
-          .slice(0, 4),
-      { delayMs: 120 }
-    );
+      )
+      .slice(0, 4);
   },
 };
-

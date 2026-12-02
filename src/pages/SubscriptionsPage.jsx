@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { subscriptionService } from "@/services";
 import { useLocationStore } from "@/store/useLocationStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,7 @@ const DELIVERY_WINDOWS = ["6:00 AM – 9:00 AM", "5:00 PM – 8:00 PM"];
 
 export default function SubscriptionsPage() {
   const selectedLocation = useLocationStore((s) => s.selectedLocation);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
 
   const [plans, setPlans] = useState([]);
   const [activeSubs, setActiveSubs] = useState([]);
@@ -65,7 +67,7 @@ export default function SubscriptionsPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, userId]);
 
   const selectedPlan = plans.find((p) => p.id === selectedPlanId) ?? plans[0];
 

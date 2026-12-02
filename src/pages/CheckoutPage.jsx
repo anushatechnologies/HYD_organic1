@@ -16,6 +16,7 @@ import { HYDERABAD_LOCATIONS } from "@/data/locations";
 import { addressService, locationService, orderService } from "@/services";
 import { computeCartTotals, useCartStore } from "@/store/useCartStore";
 import { useLocationStore } from "@/store/useLocationStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,7 @@ export default function CheckoutPage() {
   const { items, appliedPromo, clearCart } = useCartStore();
   const selectedLocation = useLocationStore((s) => s.selectedLocation);
   const setSelectedLocation = useLocationStore((s) => s.setSelectedLocation);
+  const userId = useAuthStore((s) => s.user?.id ?? null);
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
@@ -99,7 +101,7 @@ export default function CheckoutPage() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [reloadKey, userId]);
 
   const openNewAddressModal = () => {
     setAddrForm({
@@ -182,6 +184,7 @@ export default function CheckoutPage() {
       const createdOrder = await orderService.createOrder({
         items: totals.detailedItems.map(({ product, variant, quantity }) => ({
           productId: product.id,
+          variantId: variant.id,
           slug: product.slug,
           name: product.name,
           image: product.images[0],
