@@ -110,13 +110,16 @@ export default function OrdersPage() {
               year: "numeric",
             });
 
+            const safeItems = Array.isArray(order.items) ? order.items : [];
+            const itemCount = safeItems.reduce((sum, i) => sum + (i.quantity ?? 1), 0);
+
             return (
               <div
                 key={order.id}
                 className="rounded-3xl border border-[#E4E1D2] bg-white p-5 transition-shadow hover:shadow-sm sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFECE0] pb-4">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-serif text-lg font-semibold text-[#1B2A20]">
                         {order.orderNumber}
@@ -124,36 +127,36 @@ export default function OrdersPage() {
                       <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
                     </div>
                     <p className="mt-1 text-xs text-[#5B6960]">
-                      Placed on {dateStr} · Slot: {order.deliverySlot.dayLabel} (
-                      {order.deliverySlot.timeRange}) · {order.address.area}
+                      Placed on {dateStr} · Slot: {order.deliverySlot?.dayLabel ?? "Scheduled"} (
+                      {order.deliverySlot?.timeRange ?? "Morning"}) · {order.address?.area ?? "Hyderabad"}
                     </p>
                   </div>
 
                   <div className="text-left sm:text-right">
                     <p className="text-lg font-bold text-[#1B2A20]">
-                      {formatINR(order.total)}
+                      {formatINR(order.total ?? 0)}
                     </p>
                     <p className="text-xs text-[#5B6960]">
-                      {order.items.reduce((sum, i) => sum + i.quantity, 0)} items
+                      {itemCount} items
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    {order.items.slice(0, 4).map((item) => (
+                    {safeItems.slice(0, 4).map((item) => (
                       <div
                         key={`${item.productId}-${item.weightLabel}`}
                         className="flex items-center gap-2 rounded-xl border border-[#EFECE0] bg-[#FAF9F2] p-1.5 pr-3"
                       >
-                        <div className="relative h-10 w-10 overflow-hidden rounded-lg bg-white">
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white">
                           <img
                             src={item.image}
                             alt={item.name}
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <div className="text-xs">
+                        <div className="min-w-0 text-xs">
                           <p className="font-semibold text-[#1B2A20] line-clamp-1">
                             {item.name}
                           </p>
@@ -163,9 +166,9 @@ export default function OrdersPage() {
                         </div>
                       </div>
                     ))}
-                    {order.items.length > 4 && (
+                    {safeItems.length > 4 && (
                       <span className="text-xs font-medium text-[#5B6960]">
-                        +{order.items.length - 4} more
+                        +{safeItems.length - 4} more
                       </span>
                     )}
                   </div>

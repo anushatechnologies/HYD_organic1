@@ -75,9 +75,9 @@ export function SearchBar({ className = "", onNavigate }) {
             setQuery(e.target.value);
             setIsOpen(true);
           }}
-          placeholder='Search "Gongura", "A2 Ghee", "Korralu"...'
+          placeholder='Search "Gongura", "Ghee", "Millets"...'
           aria-label="Search organic groceries"
-          className="h-10 w-full rounded-full border border-[#DDD9C8] bg-white pl-10 pr-9 text-sm text-[#1B2A20] placeholder:text-[#7B877E] focus:border-[#244D34] focus:outline-none focus:ring-2 focus:ring-[#244D34]/20 transition-all"
+          className="h-10 w-full rounded-full border border-[#DDD9C8] bg-white pl-9 pr-8 text-xs text-[#1B2A20] placeholder:text-[#7B877E] focus:border-[#244D34] focus:outline-none focus:ring-2 focus:ring-[#244D34]/20 transition-all sm:pl-10 sm:pr-9 sm:text-sm"
         />
         {query && (
           <button

@@ -54,20 +54,22 @@ export function HomeHero() {
     <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
       <div className="relative overflow-hidden rounded-3xl border border-[#E4E1D2] bg-[#EEF2E4]">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative z-10 flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:p-12">
-            <div>
+          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:order-1 lg:col-span-6 lg:p-12">
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#244D34] px-3 py-1 text-xs font-medium text-[#FAF9F2]">
-                  <Sprout className="h-3.5 w-3.5" />
-                  {slide.eyebrow}
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#244D34] px-3 py-1 text-[11px] font-medium text-[#FAF9F2] sm:text-xs">
+                  <Sprout className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{slide.eyebrow}</span>
                 </span>
                 <button
                   type="button"
                   onClick={openLocationModal}
-                  className="inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-[#244D34] hover:bg-white transition-colors cursor-pointer"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#244D34] hover:bg-white transition-colors cursor-pointer sm:text-xs"
                 >
-                  <MapPin className="h-3 w-3" />
-                  {selectedLocation.area} · {selectedLocation.pincode}
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">
+                    {selectedLocation.area} · {selectedLocation.pincode}
+                  </span>
                 </button>
               </div>
 
@@ -136,7 +138,7 @@ export function HomeHero() {
             </div>
           </div>
 
-          <div className="relative min-h-[250px] sm:min-h-[340px] lg:col-span-6 lg:min-h-[460px]">
+          <div className="relative order-1 h-52 sm:h-72 lg:order-2 lg:col-span-6 lg:h-full lg:min-h-[460px]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={slide.id}
@@ -144,7 +146,7 @@ export function HomeHero() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0.4 }}
                 transition={{ duration: 0.5 }}
-                className="relative h-full w-full min-h-[250px] sm:min-h-[340px] lg:min-h-[460px]"
+                className="relative h-full w-full"
               >
                 <img
                   src={slide.image}

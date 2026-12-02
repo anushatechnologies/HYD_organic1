@@ -34,7 +34,7 @@ export function ProductCard({ product }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="group flex flex-col justify-between rounded-2xl border border-[#E4E1D2] bg-white p-3 transition-all duration-200 hover:border-[#244D34]/35 hover:shadow-[0_10px_28px_-12px_rgba(36,77,52,0.18)] sm:p-3.5"
+      className="group flex min-w-0 flex-col justify-between rounded-2xl border border-[#E4E1D2] bg-white p-2.5 transition-all duration-200 hover:border-[#244D34]/35 hover:shadow-[0_10px_28px_-12px_rgba(36,77,52,0.18)] sm:p-3.5"
     >
       <div>
         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#F4F2E8]">
@@ -121,14 +121,14 @@ export function ProductCard({ product }) {
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-[#F0EDE0] pt-2.5">
-          <div className="flex flex-col">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-bold text-[#1B2A20]">
+        <div className="flex items-center justify-between gap-1.5 border-t border-[#F0EDE0] pt-2.5">
+          <div className="flex min-w-0 flex-col">
+            <div className="flex flex-wrap items-baseline gap-1 sm:gap-1.5">
+              <span className="text-sm font-bold text-[#1B2A20] sm:text-base">
                 {formatINR(activeVariant.price)}
               </span>
               {activeVariant.mrp > activeVariant.price && (
-                <span className="text-xs text-[#7B877E] line-through">
+                <span className="text-[11px] text-[#7B877E] line-through sm:text-xs">
                   {formatINR(activeVariant.mrp)}
                 </span>
               )}
@@ -139,28 +139,28 @@ export function ProductCard({ product }) {
             <button
               type="button"
               onClick={() => addItem(product.id, activeVariant.id, 1)}
-              className="inline-flex h-9 items-center justify-center rounded-xl border border-[#244D34] bg-[#244D34] px-4 text-xs font-semibold tracking-wide text-[#FAF9F2] transition-all hover:bg-[#193825] active:scale-95 cursor-pointer"
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-xl border border-[#244D34] bg-[#244D34] px-3 text-[11px] font-semibold tracking-wide text-[#FAF9F2] transition-all hover:bg-[#193825] active:scale-95 cursor-pointer sm:h-9 sm:px-4 sm:text-xs"
             >
               ADD
             </button>
           ) : (
-            <div className="inline-flex h-9 items-center overflow-hidden rounded-xl border border-[#244D34] bg-[#E2EBD4]/75 text-[#193825]">
+            <div className="inline-flex h-8 shrink-0 items-center overflow-hidden rounded-xl border border-[#244D34] bg-[#E2EBD4]/75 text-[#193825] sm:h-9">
               <button
                 type="button"
                 onClick={() => updateQuantity(product.id, activeVariant.id, quantity - 1)}
                 aria-label={`Decrease quantity of ${product.name}`}
-                className="flex h-full w-8 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer"
+                className="flex h-full w-7 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer sm:w-8"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-[1.6rem] text-center text-xs font-bold">
+              <span className="min-w-[1.35rem] text-center text-xs font-bold sm:min-w-[1.6rem]">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => updateQuantity(product.id, activeVariant.id, quantity + 1)}
                 aria-label={`Increase quantity of ${product.name}`}
-                className="flex h-full w-8 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer"
+                className="flex h-full w-7 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer sm:w-8"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>

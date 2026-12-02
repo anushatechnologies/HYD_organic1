@@ -64,7 +64,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-[#FAF9F2] text-[#1B2A20]">
+      <div className="min-h-screen w-full flex flex-col overflow-x-clip bg-[#FAF9F2] text-[#1B2A20]">
         <Navbar />
         <main className="flex-1">
           <AppErrorBoundary>

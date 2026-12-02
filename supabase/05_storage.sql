@@ -39,3 +39,4 @@ create policy "Authenticated delete product-images"
 on storage.objects for delete
 to authenticated
 using (bucket_id = 'product-images');
+

@@ -38,7 +38,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-3xl border border-[#D4DEC6] bg-[#244D34] text-[#FAF9F2]">
           <div className="grid grid-cols-1 items-center lg:grid-cols-12">
-            <div className="p-6 sm:p-10 lg:col-span-6 lg:p-12">
+            <div className="order-2 min-w-0 p-6 sm:p-10 lg:order-1 lg:col-span-6 lg:p-12">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E2EBD4] px-3 py-1 text-xs font-semibold text-[#193825]">
                 <Leaf className="h-3.5 w-3.5" />
                 Weekly Farm Subscriptions
@@ -88,7 +88,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="relative min-h-[260px] sm:min-h-[340px] lg:col-span-6 lg:h-full">
+            <div className="relative order-1 h-52 sm:h-72 lg:order-2 lg:col-span-6 lg:h-full">
               <img
                 src="/images/banner-subscription.jpg"
                 alt="Weekly organic vegetable box in a Hyderabad kitchen"
