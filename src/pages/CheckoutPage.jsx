@@ -260,7 +260,7 @@ export default function CheckoutPage() {
       </div>
 
       <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <section className="rounded-3xl border border-[#E4E1D2] bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -457,8 +457,8 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        <div className="lg:col-span-4">
-          <div className="sticky top-28 rounded-3xl border border-[#E4E1D2] bg-white p-6">
+        <div className="min-w-0 lg:col-span-4">
+          <div className="rounded-3xl border border-[#E4E1D2] bg-white p-5 sm:p-6 lg:sticky lg:top-32">
             <div className="flex items-center justify-between">
               <h2 className="font-serif text-xl font-semibold text-[#1B2A20]">
                 Order Review

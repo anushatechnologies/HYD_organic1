@@ -3,9 +3,9 @@ import { Leaf, MapPin, Phone, Truck } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-[#E4E1D2] bg-[#1F422D] pb-24 text-[#E2EBD4] md:pb-12">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-16 w-full border-t border-[#E4E1D2] bg-[#1F422D] pb-24 text-[#E2EBD4] md:pb-12">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
           <div className="space-y-4">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E2EBD4] text-[#244D34]">

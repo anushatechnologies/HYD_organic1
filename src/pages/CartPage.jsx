@@ -92,15 +92,17 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
-            <div className="flex items-center justify-between rounded-2xl border border-[#C9D8B6] bg-[#EEF2E4] px-4 py-3 text-sm text-[#1E3E2A]">
+          <div className="min-w-0 space-y-4 lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#C9D8B6] bg-[#EEF2E4] px-4 py-3 text-sm text-[#1E3E2A]">
               <span className="inline-flex items-center gap-2 font-medium">
-                <Truck className="h-4 w-4 text-[#244D34]" />
-                {totals.amountToFreeDelivery > 0
-                  ? `Add ${formatINR(totals.amountToFreeDelivery)} more to get FREE delivery in ${selectedLocation.area}.`
-                  : `Free Hyderabad delivery unlocked for ${selectedLocation.area}!`}
+                <Truck className="h-4 w-4 shrink-0 text-[#244D34]" />
+                <span>
+                  {totals.amountToFreeDelivery > 0
+                    ? `Add ${formatINR(totals.amountToFreeDelivery)} more to get FREE delivery in ${selectedLocation.area}.`
+                    : `Free Hyderabad delivery unlocked for ${selectedLocation.area}!`}
+                </span>
               </span>
-              <Link to="/shop" className="text-xs font-semibold text-[#244D34] underline">
+              <Link to="/shop" className="shrink-0 text-xs font-semibold text-[#244D34] underline">
                 Add items
               </Link>
             </div>
@@ -190,14 +192,14 @@ export default function CartPage() {
             ))}
           </div>
 
-          <div className="lg:col-span-4">
-            <div className="sticky top-28 space-y-4 rounded-3xl border border-[#E4E1D2] bg-white p-6">
+          <div className="min-w-0 lg:col-span-4">
+            <div className="space-y-4 rounded-3xl border border-[#E4E1D2] bg-white p-5 sm:p-6 lg:sticky lg:top-32">
               <h2 className="font-serif text-xl font-semibold text-[#1B2A20]">
                 Bill Summary
               </h2>
 
               <div className="rounded-2xl bg-[#FAF9F2] p-3.5">
-                <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#1B2A20]">
                     <Tag className="h-3.5 w-3.5 text-[#244D34]" />
                     Promo Code

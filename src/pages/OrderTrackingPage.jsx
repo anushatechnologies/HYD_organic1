@@ -149,16 +149,16 @@ export default function OrderTrackingPage() {
               Order {order.orderNumber} confirmed!
             </p>
             <p className="mt-0.5 text-xs">
-              Scheduled for {order.deliverySlot.dayLabel} ({order.deliverySlot.timeRange}) in{" "}
-              {order.address.area}.
+              Scheduled for {order.deliverySlot?.dayLabel ?? "Scheduled"} ({order.deliverySlot?.timeRange ?? "Morning"}) in{" "}
+              {order.address?.area ?? "Hyderabad"}.
             </p>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
-          <div className="rounded-3xl border border-[#E4E1D2] bg-white p-6">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          <div className="rounded-3xl border border-[#E4E1D2] bg-white p-4 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFECE0] pb-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6960]">
@@ -275,11 +275,11 @@ export default function OrderTrackingPage() {
                 Delivery Address
               </p>
               <p className="mt-2 text-sm font-semibold text-[#1B2A20]">
-                {order.address.recipientName} ({order.address.label})
+                {order.address?.recipientName} ({order.address?.label ?? "Home"})
               </p>
               <p className="mt-1 text-xs leading-relaxed text-[#5B6960]">
-                {order.address.flatDoor}, {order.address.streetColony}, {order.address.area} –{" "}
-                {order.address.pincode}
+                {order.address?.flatDoor}, {order.address?.streetColony}, {order.address?.area} –{" "}
+                {order.address?.pincode}
               </p>
             </div>
 
@@ -289,7 +289,7 @@ export default function OrderTrackingPage() {
                 Slot &amp; Rider
               </p>
               <p className="mt-2 text-sm font-semibold text-[#1B2A20]">
-                {order.deliverySlot.dayLabel} · {order.deliverySlot.timeRange}
+                {order.deliverySlot?.dayLabel ?? "Scheduled"} · {order.deliverySlot?.timeRange ?? "Morning"}
               </p>
               {order.riderName && (
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-[#435247]">
@@ -302,8 +302,8 @@ export default function OrderTrackingPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-[#E4E1D2] bg-white p-6">
+        <div className="min-w-0 lg:col-span-5">
+          <div className="rounded-3xl border border-[#E4E1D2] bg-white p-4 sm:p-6">
             <h2 className="font-serif text-xl font-semibold text-[#1B2A20]">
               Items &amp; Receipt
             </h2>

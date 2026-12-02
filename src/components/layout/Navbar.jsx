@@ -46,9 +46,9 @@ export function Navbar() {
       </div>
 
       <div className="mx-auto max-w-7xl px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
-        <div className="flex items-center justify-between gap-2 sm:gap-3">
-          {/* Brand + Desktop Location */}
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
+        <div className="flex items-center justify-between gap-2 lg:gap-3">
+          {/* Brand + Tablet/Laptop/Desktop Location */}
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5 sm:gap-3 lg:gap-4">
             <Link to="/" className="flex items-center gap-2 shrink-0 group">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#244D34] text-[#E2EBD4] transition-transform group-hover:scale-105 sm:h-9 sm:w-9">
                 <Leaf className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -66,10 +66,10 @@ export function Navbar() {
             <button
               type="button"
               onClick={openLocationModal}
-              className="hidden items-center gap-1.5 rounded-full border border-[#DDD9C8] bg-white px-3 py-1.5 text-left transition-colors hover:border-[#244D34] hover:bg-[#E2EBD4]/35 cursor-pointer sm:flex"
+              className="hidden items-center gap-1.5 rounded-full border border-[#DDD9C8] bg-white px-2.5 py-1.5 text-left transition-colors hover:border-[#244D34] hover:bg-[#E2EBD4]/35 cursor-pointer sm:flex lg:px-3"
             >
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[#244D34]" />
-              <div className="max-w-[140px] lg:max-w-[175px]">
+              <div className="max-w-[120px] lg:max-w-[125px] xl:max-w-[170px]">
                 <span className="block truncate text-xs font-semibold text-[#1B2A20]">
                   {selectedLocation.area}
                 </span>
@@ -81,10 +81,10 @@ export function Navbar() {
             </button>
           </div>
 
-          {/* Desktop Search */}
-          <SearchBar className="hidden min-w-0 flex-1 max-w-md lg:block" />
+          {/* Laptop/Desktop Search */}
+          <SearchBar className="hidden min-w-0 flex-1 max-w-xs lg:block xl:max-w-md" />
 
-          {/* Actions */}
+          {/* Nav Links + Action Buttons */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main navigation">
               {NAV_LINKS.map((link) => {
@@ -93,7 +93,7 @@ export function Navbar() {
                   <Link
                     key={link.href}
                     to={link.href}
-                    className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-medium transition-colors lg:px-3 lg:text-sm ${
                       active
                         ? "bg-[#E2EBD4] text-[#193825] font-semibold"
                         : "text-[#435247] hover:bg-[#EFECE0] hover:text-[#244D34]"
@@ -124,7 +124,7 @@ export function Navbar() {
                 onClick={signOut}
                 title={`Signed in as ${user.email} (click to sign out)`}
                 aria-label="Sign out"
-                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer sm:h-10 sm:w-auto sm:px-3"
+                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer sm:h-10 xl:w-auto xl:px-3"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden xl:inline">Sign Out</span>
@@ -134,20 +134,20 @@ export function Navbar() {
                 type="button"
                 onClick={openAuthModal}
                 aria-label="Sign in"
-                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer sm:h-10 sm:w-auto sm:px-3"
+                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-full border border-[#E4E1D2] bg-white text-xs font-semibold text-[#244D34] transition-colors hover:bg-[#E2EBD4]/60 cursor-pointer sm:h-10 sm:w-auto sm:px-3 lg:w-10 lg:px-0 xl:w-auto xl:px-3"
               >
                 <User className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Sign In</span>
+                <span className="hidden sm:inline lg:hidden xl:inline">Sign In</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={openDrawer}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#244D34] px-3 text-xs font-semibold text-[#FAF9F2] shadow-xs transition-all hover:bg-[#193825] cursor-pointer sm:h-10 sm:gap-2 sm:px-4 sm:text-sm"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#244D34] px-3 text-xs font-semibold text-[#FAF9F2] shadow-xs transition-all hover:bg-[#193825] cursor-pointer sm:h-10 sm:gap-2 sm:px-3.5 sm:text-sm"
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span className="hidden sm:inline">
+              <ShoppingBag className="h-4 w-4 shrink-0" />
+              <span className="hidden whitespace-nowrap sm:inline">
                 {cartHydrated && totals.totalQuantity > 0
                   ? `${totals.totalQuantity} · ${formatINR(totals.grandTotal)}`
                   : "Basket"}
@@ -159,7 +159,7 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Location Pill + Search Row */}
+        {/* Mobile & Tablet Search Row */}
         <div className="mt-2.5 flex items-center gap-2 lg:hidden">
           <button
             type="button"

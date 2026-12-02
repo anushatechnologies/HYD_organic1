@@ -115,19 +115,19 @@ export default function SubscriptionsPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="overflow-hidden rounded-3xl border border-[#D4DEC6] bg-[#EEF2E4]">
         <div className="grid grid-cols-1 items-center lg:grid-cols-12">
-          <div className="p-6 sm:p-10 lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#244D34] px-3 py-1 text-xs font-semibold text-[#FAF9F2]">
-              <CalendarSync className="h-3.5 w-3.5" />
-              Weekly Vegetable Subscriptions
+          <div className="order-2 min-w-0 p-5 sm:p-8 lg:order-1 lg:col-span-7 lg:p-10">
+            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#244D34] px-3 py-1 text-xs font-semibold text-[#FAF9F2]">
+              <CalendarSync className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Weekly Vegetable Subscriptions</span>
             </span>
-            <h1 className="mt-4 font-serif text-3xl font-semibold text-[#1B2A20] sm:text-4xl">
+            <h1 className="mt-4 font-serif text-2xl font-semibold text-[#1B2A20] sm:text-4xl">
               Fresh Telangana harvest, curated for your week.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#435247] sm:text-base">
               Skip the weekly market run. Choose a curated crate size, exclude up to two vegetables you do not cook, and pause or resume deliveries anytime for {selectedLocation.area} ({selectedLocation.pincode}).
             </p>
           </div>
-          <div className="relative min-h-[210px] sm:min-h-[260px] lg:col-span-5 lg:h-full">
+          <div className="relative order-1 h-48 sm:h-64 lg:order-2 lg:col-span-5 lg:h-full">
             <img
               src="/images/banner-subscription.jpg"
               alt="Weekly organic farm box"
@@ -153,7 +153,7 @@ export default function SubscriptionsPage() {
             <h2 className="font-serif text-2xl font-semibold text-[#1B2A20]">
               1. Pick your harvest crate
             </h2>
-            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {plans.map((plan) => {
                 const isSelected = plan.id === selectedPlan?.id;
                 const price =
@@ -214,7 +214,7 @@ export default function SubscriptionsPage() {
                       </ul>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#EFECE0] pt-4">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE0] pt-4">
                       <div>
                         <span className="text-2xl font-bold text-[#1B2A20]">
                           {formatINR(price)}

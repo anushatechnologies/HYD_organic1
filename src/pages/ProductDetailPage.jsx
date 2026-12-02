@@ -212,14 +212,14 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-[#E4E1D2] bg-white p-5">
+          <div className="mt-6 rounded-2xl border border-[#E4E1D2] bg-white p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="flex items-baseline gap-2.5">
-                <span className="text-3xl font-bold text-[#1B2A20]">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-2xl font-bold text-[#1B2A20] sm:text-3xl">
                   {formatINR(activeVariant.price)}
                 </span>
                 {activeVariant.mrp > activeVariant.price && (
-                  <span className="text-base text-[#7B877E] line-through">
+                  <span className="text-sm text-[#7B877E] line-through sm:text-base">
                     {formatINR(activeVariant.mrp)}
                   </span>
                 )}
@@ -230,7 +230,7 @@ export default function ProductDetailPage() {
               <span className="text-xs font-medium text-[#244D34]">SKU: {activeVariant.sku}</span>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
               {quantity === 0 ? (
                 <Button
                   size="lg"
@@ -241,19 +241,19 @@ export default function ProductDetailPage() {
                   Add to Basket
                 </Button>
               ) : (
-                <div className="flex flex-1 items-center gap-3">
-                  <div className="inline-flex h-12 items-center overflow-hidden rounded-xl border border-[#244D34] bg-[#E2EBD4]/75 text-[#193825]">
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+                  <div className="inline-flex h-11 shrink-0 items-center overflow-hidden rounded-xl border border-[#244D34] bg-[#E2EBD4]/75 text-[#193825] sm:h-12">
                     <button
                       type="button"
                       onClick={() =>
                         updateQuantity(product.id, activeVariant.id, quantity - 1)
                       }
                       aria-label="Decrease quantity"
-                      className="flex h-full w-11 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer"
+                      className="flex h-full w-9 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer sm:w-11"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="min-w-[2.5rem] text-center text-sm font-bold">
+                    <span className="min-w-[2rem] text-center text-sm font-bold sm:min-w-[2.5rem]">
                       {quantity}
                     </span>
                     <button
@@ -262,7 +262,7 @@ export default function ProductDetailPage() {
                         updateQuantity(product.id, activeVariant.id, quantity + 1)
                       }
                       aria-label="Increase quantity"
-                      className="flex h-full w-11 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer"
+                      className="flex h-full w-9 items-center justify-center hover:bg-[#244D34] hover:text-white transition-colors cursor-pointer sm:w-11"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -270,7 +270,7 @@ export default function ProductDetailPage() {
                   <Button
                     size="lg"
                     onClick={openDrawer}
-                    className="flex-1 rounded-xl"
+                    className="h-11 flex-1 rounded-xl px-3 sm:h-12 sm:px-6"
                   >
                     View Basket
                   </Button>
@@ -283,7 +283,7 @@ export default function ProductDetailPage() {
                 size="lg"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
-                className="gap-2 rounded-xl"
+                className="h-11 gap-2 rounded-xl px-3.5 sm:h-12 sm:px-5"
               >
                 <Heart
                   className={`h-4 w-4 ${
@@ -314,14 +314,20 @@ export default function ProductDetailPage() {
 
           <Tabs defaultValue="sourcing" className="mt-7">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="sourcing">Farm Sourcing</TabsTrigger>
-              <TabsTrigger value="nutrition">Nutrition</TabsTrigger>
-              <TabsTrigger value="ingredients">Ingredients &amp; Care</TabsTrigger>
+              <TabsTrigger value="sourcing" className="px-2 text-xs sm:px-3.5 sm:text-sm">
+                Sourcing
+              </TabsTrigger>
+              <TabsTrigger value="nutrition" className="px-2 text-xs sm:px-3.5 sm:text-sm">
+                Nutrition
+              </TabsTrigger>
+              <TabsTrigger value="ingredients" className="px-2 text-xs sm:px-3.5 sm:text-sm">
+                Ingredients
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="sourcing">
-              <div className="rounded-2xl border border-[#E4E1D2] bg-white p-5 space-y-3 text-sm">
-                <div className="flex items-start justify-between gap-3">
+              <div className="rounded-2xl border border-[#E4E1D2] bg-white p-4 sm:p-5 space-y-3 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#5B6960]">
                       Partner Grower
@@ -398,7 +404,7 @@ export default function ProductDetailPage() {
           <h2 className="font-serif text-2xl font-semibold text-[#1B2A20]">
             Often paired in Hyderabad kitchens
           </h2>
-          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-2 md:grid-cols-4 sm:gap-5">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 sm:gap-5">
             {relatedProducts.map((rel) => (
               <ProductCard key={rel.id} product={rel} />
             ))}
