@@ -2,7 +2,7 @@
 
 Hyd Organic — Modern mobile-first organic grocery e-commerce storefront for Hyderabad, Telangana.
 
-Built with Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Zustand, Lucide React, and Framer Motion.
+Built with React.js (Vite), React Router, Tailwind CSS, shadcn/ui primitives, Zustand, Lucide React, and Framer Motion.
 
 ## Local Development
 
@@ -11,4 +11,4 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:5173](http://localhost:5173) in your browser.

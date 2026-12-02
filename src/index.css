@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAF9F2;
+  --foreground: #1B2A20;
+  --card: #FFFFFF;
+  --card-foreground: #1B2A20;
+  --popover: #FFFFFF;
+  --popover-foreground: #1B2A20;
+  --primary: #244D34;
+  --primary-foreground: #FAF9F2;
+  --secondary: #E2EBD4;
+  --secondary-foreground: #1E3E2A;
+  --muted: #F2F0E4;
+  --muted-foreground: #5B6960;
+  --accent: #E2EBD4;
+  --accent-foreground: #244D34;
+  --destructive: #B43C2E;
+  --destructive-foreground: #FFFFFF;
+  --border: #E4E1D2;
+  --input: #DDD9C8;
+  --ring: #244D34;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-forest: #244D34;
+  --color-forest-deep: #193825;
+  --color-cream: #FAF9F2;
+  --color-cream-soft: #F3F0E3;
+  --color-sage: #E2EBD4;
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
