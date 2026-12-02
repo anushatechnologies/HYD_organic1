@@ -1,164 +1,108 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, CalendarSync, Clock, MapPin, Sprout } from "lucide-react";
-import { useLocationStore } from "@/store/useLocationStore";
-import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const PROMO_SLIDES = [
   {
     id: "dawn-harvest",
-    eyebrow: "Telangana Peri-Urban Farms · 5 AM Harvest",
-    headline: "From Chevella & Vikarabad soils to your Hyderabad kitchen by morning.",
-    subcopy:
-      "Country tomatoes, red-stemmed gongura, wood-pressed groundnut oil, and rainfed Deccan millets—harvested to order and packed plastic-free.",
-    ctaLabel: "Shop Today’s Harvest",
-    ctaHref: "/shop",
-    secondaryLabel: "Weekly Veg Boxes",
-    secondaryHref: "/subscriptions",
+    href: "/shop",
     image: "/images/hero-harvest.jpg",
-    imageAlt: "Fresh basket and wooden crate of Telangana vegetables in morning light",
-    tag: "Use code HYDFRESH10 for 10% off above ₹599",
+    imageAlt: "Fresh basket and wooden crate of Telangana organic vegetables",
   },
   {
     id: "weekly-crate",
-    eyebrow: "Customizable Weekly Subscriptions",
-    headline: "Your family’s weekly vegetable crate, picked at sunrise.",
-    subcopy:
-      "Choose Essentials (3.5–4 kg) or Family Table (6.5–7.5 kg), swap out vegetables you skip, and pause anytime with zero penalties.",
-    ctaLabel: "Build Your Weekly Box",
-    ctaHref: "/subscriptions",
-    secondaryLabel: "Browse Leafy Greens",
-    secondaryHref: "/shop?category=leafy-greens",
+    href: "/subscriptions",
     image: "/images/banner-subscription.jpg",
-    imageAlt: "Curated weekly farm box with fresh leafy greens, carrots, tomatoes and limes",
-    tag: "Delivered 6–9 AM every Saturday or Wednesday",
+    imageAlt: "Curated weekly organic farm box with fresh leafy greens and vegetables",
   },
 ];
 
 export function HomeHero() {
   const [slideIndex, setSlideIndex] = useState(0);
-  const selectedLocation = useLocationStore((s) => s.selectedLocation);
-  const openLocationModal = useLocationStore((s) => s.openLocationModal);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
-    }, 6500);
+    }, 5500);
     return () => clearInterval(interval);
   }, []);
 
   const slide = PROMO_SLIDES[slideIndex];
 
+  const handlePrev = (e) => {
+    e.preventDefault();
+    setSlideIndex((prev) => (prev - 1 + PROMO_SLIDES.length) % PROMO_SLIDES.length);
+  };
+
+  const handleNext = (e) => {
+    e.preventDefault();
+    setSlideIndex((prev) => (prev + 1) % PROMO_SLIDES.length);
+  };
+
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl border border-[#E4E1D2] bg-[#EEF2E4]">
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          <div className="relative z-10 order-2 flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:order-1 lg:col-span-6 lg:p-12">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#244D34] px-3 py-1 text-[11px] font-medium text-[#FAF9F2] sm:text-xs">
-                  <Sprout className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{slide.eyebrow}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={openLocationModal}
-                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-[11px] font-medium text-[#244D34] hover:bg-white transition-colors cursor-pointer sm:text-xs"
-                >
-                  <MapPin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">
-                    {selectedLocation.area} · {selectedLocation.pincode}
-                  </span>
-                </button>
-              </div>
+    <section className="mx-auto max-w-7xl px-3.5 pt-3.5 sm:px-6 sm:pt-5 lg:px-8">
+      <div className="group relative h-44 w-full overflow-hidden rounded-2xl border border-[#E4E1D2] bg-[#EEF2E4] sm:h-64 sm:rounded-3xl md:h-80 lg:h-[360px] xl:h-[400px]">
+        <Link
+          to={slide.href}
+          aria-label={slide.imageAlt}
+          className="block h-full w-full"
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={slide.id}
+              src={slide.image}
+              alt={slide.imageAlt}
+              initial={{ opacity: 0.45, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.45 }}
+              transition={{ duration: 0.45 }}
+              className="h-full w-full object-cover object-center"
+            />
+          </AnimatePresence>
+        </Link>
 
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={slide.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.35 }}
-                  className="mt-5"
-                >
-                  <h1 className="font-serif text-3xl font-semibold leading-[1.14] tracking-tight text-[#1B2A20] sm:text-4xl lg:text-[2.75rem]">
-                    {slide.headline}
-                  </h1>
-                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#435247] sm:text-base">
-                    {slide.subcopy}
-                  </p>
+        {/* Subtle icon-only slide controls */}
+        <button
+          type="button"
+          onClick={handlePrev}
+          aria-label="Previous banner"
+          className="absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-[#244D34] shadow-sm backdrop-blur-xs transition-opacity hover:bg-white cursor-pointer sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Button asChild size="lg" className="gap-2 rounded-full px-6">
-                      <Link to={slide.ctaHref}>
-                        {slide.ctaLabel}
-                        <ArrowRight className="h-4 w-4" />
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="lg"
-                      className="rounded-full bg-white/85 px-5"
-                    >
-                      <Link to={slide.secondaryHref}>
-                        <CalendarSync className="h-4 w-4" />
-                        {slide.secondaryLabel}
-                      </Link>
-                    </Button>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+        <button
+          type="button"
+          onClick={handleNext}
+          aria-label="Next banner"
+          className="absolute right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-[#244D34] shadow-sm backdrop-blur-xs transition-opacity hover:bg-white cursor-pointer sm:flex sm:opacity-0 sm:group-hover:opacity-100"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
 
-            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#D3DEC2] pt-4">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#244D34]">
-                <Clock className="h-3.5 w-3.5" />
-                <span>{slide.tag}</span>
-              </div>
-
-              <div className="flex items-center gap-2" role="tablist" aria-label="Hero slides">
-                {PROMO_SLIDES.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    onClick={() => setSlideIndex(idx)}
-                    aria-label={`Show banner ${idx + 1}`}
-                    aria-selected={slideIndex === idx}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      slideIndex === idx
-                        ? "w-7 bg-[#244D34]"
-                        : "w-2 bg-[#244D34]/25 hover:bg-[#244D34]/50"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="relative order-1 h-52 sm:h-72 lg:order-2 lg:col-span-6 lg:h-full lg:min-h-[460px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={slide.id}
-                initial={{ opacity: 0.4, scale: 1.03 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.4 }}
-                transition={{ duration: 0.5 }}
-                className="relative h-full w-full"
-              >
-                <img
-                  src={slide.image}
-                  alt={slide.imageAlt}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        <div
+          className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-1 backdrop-blur-xs sm:bottom-3.5"
+          role="tablist"
+          aria-label="Banner slides"
+        >
+          {PROMO_SLIDES.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              onClick={() => setSlideIndex(idx)}
+              aria-label={`Show banner ${idx + 1}`}
+              aria-selected={slideIndex === idx}
+              className={`h-1.5 rounded-full transition-all cursor-pointer sm:h-2 ${
+                slideIndex === idx
+                  ? "w-6 bg-white"
+                  : "w-1.5 bg-white/55 hover:bg-white/80 sm:w-2"
+              }`}
+            />
+          ))}
         </div>
       </div>
     </section>
   );
 }
-
