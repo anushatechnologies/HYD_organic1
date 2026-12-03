@@ -51,39 +51,72 @@ function mapProductRow(row) {
   };
 }
 
+let categoriesCache = null;
+let categoriesPromise = null;
+let productsCache = null;
+let productsPromise = null;
+
 async function fetchCategoriesSource() {
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (!error && Array.isArray(data) && data.length > 0) {
-        return data.map(mapCategoryRow);
+  if (categoriesCache) return categoriesCache;
+  if (categoriesPromise) return categoriesPromise;
+
+  categoriesPromise = (async () => {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("categories")
+          .select("*")
+          .order("sort_order", { ascending: true });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          categoriesCache = data.map(mapCategoryRow);
+          return categoriesCache;
+        }
+      } catch {
+        // Fallback to local categories
       }
-    } catch {
-      // Fallback to local categories
     }
+    categoriesCache = CATEGORIES;
+    return categoriesCache;
+  })();
+
+  try {
+    return await categoriesPromise;
+  } finally {
+    categoriesPromise = null;
   }
-  return CATEGORIES;
 }
 
 async function fetchProductsSource() {
-  if (supabase) {
-    try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*, product_variants(*)")
-        .eq("is_active", true);
-      if (!error && Array.isArray(data) && data.length > 0) {
-        const mapped = data.map(mapProductRow).filter((p) => p.variants.length > 0);
-        if (mapped.length > 0) return mapped;
+  if (productsCache) return productsCache;
+  if (productsPromise) return productsPromise;
+
+  productsPromise = (async () => {
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*, product_variants(*)")
+          .eq("is_active", true);
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const mapped = data.map(mapProductRow).filter((p) => p.variants.length > 0);
+          if (mapped.length > 0) {
+            productsCache = mapped;
+            return productsCache;
+          }
+        }
+      } catch {
+        // Fallback to local products
       }
-    } catch {
-      // Fallback to local products
     }
+    productsCache = PRODUCTS;
+    return productsCache;
+  })();
+
+  try {
+    return await productsPromise;
+  } finally {
+    productsPromise = null;
   }
-  return PRODUCTS;
 }
 
 function scoreMatch(product, query) {

@@ -1,4 +1,4 @@
-import { Component, useEffect } from "react";
+import { Component, Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -7,17 +7,26 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LocationModal } from "@/components/location/LocationModal";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { useAuthStore } from "@/store/useAuthStore";
-import { ErrorState } from "@/components/common/StateFeedback";
+import { ErrorState, ProductGridSkeleton } from "@/components/common/StateFeedback";
 import HomePage from "@/pages/HomePage";
-import ShopPage from "@/pages/ShopPage";
-import ProductDetailPage from "@/pages/ProductDetailPage";
-import CartPage from "@/pages/CartPage";
-import WishlistPage from "@/pages/WishlistPage";
-import CheckoutPage from "@/pages/CheckoutPage";
-import SubscriptionsPage from "@/pages/SubscriptionsPage";
-import OrdersPage from "@/pages/OrdersPage";
-import OrderTrackingPage from "@/pages/OrderTrackingPage";
-import NotFoundPage from "@/pages/NotFoundPage";
+
+const ShopPage = lazy(() => import("@/pages/ShopPage"));
+const ProductDetailPage = lazy(() => import("@/pages/ProductDetailPage"));
+const CartPage = lazy(() => import("@/pages/CartPage"));
+const WishlistPage = lazy(() => import("@/pages/WishlistPage"));
+const CheckoutPage = lazy(() => import("@/pages/CheckoutPage"));
+const SubscriptionsPage = lazy(() => import("@/pages/SubscriptionsPage"));
+const OrdersPage = lazy(() => import("@/pages/OrdersPage"));
+const OrderTrackingPage = lazy(() => import("@/pages/OrderTrackingPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+
+function PageFallback() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <ProductGridSkeleton count={4} />
+    </div>
+  );
+}
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -35,7 +44,10 @@ class AppErrorBoundary extends Component {
         <div className="mx-auto max-w-2xl px-4 py-16">
           <ErrorState
             title="Something went wrong in the kitchen"
-            message={this.state.error?.message || "An unexpected error occurred while loading Hyd Organic."}
+            message={
+              this.state.error?.message ||
+              "An unexpected error occurred while loading Hyd Organic."
+            }
             onRetry={() => this.setState({ error: null })}
           />
         </div>
@@ -68,18 +80,20 @@ export default function App() {
         <Navbar />
         <main className="flex-1">
           <AppErrorBoundary>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/shop" element={<ShopPage />} />
-              <Route path="/product/:slug" element={<ProductDetailPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/wishlist" element={<WishlistPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/subscriptions" element={<SubscriptionsPage />} />
-              <Route path="/orders" element={<OrdersPage />} />
-              <Route path="/orders/:id" element={<OrderTrackingPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/shop" element={<ShopPage />} />
+                <Route path="/product/:slug" element={<ProductDetailPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/wishlist" element={<WishlistPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/subscriptions" element={<SubscriptionsPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/orders/:id" element={<OrderTrackingPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
           </AppErrorBoundary>
         </main>
         <Footer />
@@ -91,4 +105,3 @@ export default function App() {
     </BrowserRouter>
   );
 }
-

@@ -25,8 +25,12 @@ function mapSlotRow(row) {
   };
 }
 
+let locationsCache = null;
+let slotsCache = null;
+
 export const locationService = {
   async getServiceableLocations() {
+    if (locationsCache) return locationsCache;
     if (supabase) {
       try {
         const { data, error } = await supabase
@@ -34,13 +38,15 @@ export const locationService = {
           .select("*")
           .order("pincode", { ascending: true });
         if (!error && Array.isArray(data) && data.length > 0) {
-          return data.map(mapLocationRow);
+          locationsCache = data.map(mapLocationRow);
+          return locationsCache;
         }
       } catch {
         // Fallback to local locations
       }
     }
-    return HYDERABAD_LOCATIONS;
+    locationsCache = HYDERABAD_LOCATIONS;
+    return locationsCache;
   },
 
   async checkPincode(rawPincode) {
@@ -74,6 +80,7 @@ export const locationService = {
   },
 
   async getDeliverySlots() {
+    if (slotsCache) return slotsCache;
     if (supabase) {
       try {
         const { data, error } = await supabase
@@ -82,12 +89,14 @@ export const locationService = {
           .eq("available", true)
           .order("sort_order", { ascending: true });
         if (!error && Array.isArray(data) && data.length > 0) {
-          return data.map(mapSlotRow);
+          slotsCache = data.map(mapSlotRow);
+          return slotsCache;
         }
       } catch {
         // Fallback to local delivery slots
       }
     }
-    return DELIVERY_SLOTS;
+    slotsCache = DELIVERY_SLOTS;
+    return slotsCache;
   },
 };
