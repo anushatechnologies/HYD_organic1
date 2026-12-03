@@ -1,10 +1,9 @@
 import { resolveMediaUrl, supabase } from "@/lib/supabase";
+import { useAuthStore } from "@/store/useAuthStore";
 import { ServiceError } from "./apiClient";
 
-async function getAuthedUser() {
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data?.user ?? null;
+function getAuthedUser() {
+  return useAuthStore.getState().user ?? null;
 }
 
 function mapOrderRow(row) {

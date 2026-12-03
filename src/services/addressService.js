@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { useAuthStore } from "@/store/useAuthStore";
 import { ServiceError } from "./apiClient";
 
 function mapAddressRow(row) {
@@ -17,10 +18,8 @@ function mapAddressRow(row) {
   };
 }
 
-async function getAuthedUser() {
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data?.user ?? null;
+function getAuthedUser() {
+  return useAuthStore.getState().user ?? null;
 }
 
 export const addressService = {

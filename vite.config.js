@@ -20,6 +20,7 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes("node_modules")) return undefined;
           if (id.includes("framer-motion")) return "vendor-motion";
+          if (id.includes("@clerk")) return "vendor-clerk";
           if (id.includes("@supabase")) return "vendor-supabase";
           if (id.includes("lucide-react") || id.includes("@radix-ui")) return "vendor-ui";
           if (id.includes("react-router") || id.includes("react-dom") || id.includes("react")) {
