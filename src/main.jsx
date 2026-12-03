@@ -6,11 +6,36 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
 import App from "./App.jsx";
 import { ClerkAuthSync } from "./components/auth/ClerkAuthSync.jsx";
+import { useAuthStore } from "./store/useAuthStore.js";
 
-const clerkPublishableKey =
+const prodOrDefaultKey =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
   import.meta.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ||
   "";
+
+const devKey =
+  import.meta.env.VITE_CLERK_DEV_PUBLISHABLE_KEY ||
+  import.meta.env.NEXT_PUBLIC_CLERK_DEV_PUBLISHABLE_KEY ||
+  "";
+
+const isLocalhost =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+const isLiveKeyBlockedOnLocalhost =
+  isLocalhost && prodOrDefaultKey.startsWith("pk_live_") && !devKey;
+
+const activeClerkKey = isLocalhost
+  ? devKey || (prodOrDefaultKey.startsWith("pk_test_") ? prodOrDefaultKey : "")
+  : prodOrDefaultKey;
+
+if (isLiveKeyBlockedOnLocalhost) {
+  useAuthStore.getState().setClerkState({
+    user: null,
+    initialized: true,
+    clerkFailed: true,
+  });
+}
 
 class ClerkBoundary extends Component {
   constructor(props) {
@@ -32,10 +57,10 @@ class ClerkBoundary extends Component {
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    {clerkPublishableKey ? (
+    {activeClerkKey ? (
       <ClerkBoundary fallback={<App />}>
         <ClerkProvider
-          publishableKey={clerkPublishableKey}
+          publishableKey={activeClerkKey}
           afterSignOutUrl="/"
           appearance={{
             variables: {
