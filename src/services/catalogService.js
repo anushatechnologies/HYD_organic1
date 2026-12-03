@@ -281,6 +281,28 @@ export const catalogService = {
     return mapped.variants.length > 0 ? mapped : null;
   },
 
+  async getHomeBanners() {
+    if (!supabase) return [];
+    try {
+      const { data, error } = await supabase
+        .from("banners")
+        .select("id, title, image, mobile_image, cta_link, placement")
+        .eq("is_active", true)
+        .eq("placement", "home_hero")
+        .order("sort_order", { ascending: true });
+      if (error || !Array.isArray(data)) return [];
+      return data.map((row) => ({
+        id: row.id,
+        title: row.title,
+        image: resolveMediaUrl(row.image),
+        mobileImage: row.mobile_image ? resolveMediaUrl(row.mobile_image) : "",
+        href: row.cta_link || "/shop",
+      }));
+    } catch {
+      return [];
+    }
+  },
+
   async getRelatedProducts(product) {
     const all = await fetchProductsSource();
     return all
