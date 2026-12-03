@@ -23,6 +23,7 @@ export default function OrdersPage() {
   const addItem = useCartStore((s) => s.addItem);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -87,6 +88,19 @@ export default function OrdersPage() {
           </>
         ) : error ? (
           <ErrorState message={error} onRetry={handleRetry} />
+        ) : !userId ? (
+          <div className="rounded-3xl border border-[#C5D8AF] bg-[#EEF2E4] p-8 text-center">
+            <PackageCheck className="mx-auto h-8 w-8 text-[#244D34]" />
+            <h2 className="mt-3 font-serif text-xl font-semibold text-[#1B2A20]">
+              Sign in to track your orders
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-[#435247]">
+              Sign in with your Hyd Organic account to view past harvests, live dispatch status, and reorder staples.
+            </p>
+            <Button onClick={openAuthModal} className="mt-4">
+              Sign In
+            </Button>
+          </div>
         ) : orders.length === 0 ? (
           <EmptyState
             icon={<PackageCheck className="h-7 w-7" />}

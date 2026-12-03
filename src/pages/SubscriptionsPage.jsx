@@ -23,6 +23,7 @@ const DELIVERY_WINDOWS = ["6:00 AM – 9:00 AM", "5:00 PM – 8:00 PM"];
 export default function SubscriptionsPage() {
   const selectedLocation = useLocationStore((s) => s.selectedLocation);
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   const [plans, setPlans] = useState([]);
   const [activeSubs, setActiveSubs] = useState([]);
@@ -34,6 +35,7 @@ export default function SubscriptionsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [actionError, setActionError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [justActivated, setJustActivated] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -81,8 +83,14 @@ export default function SubscriptionsPage() {
 
   const handleActivateSubscription = async () => {
     if (!selectedPlan) return;
+    if (!userId) {
+      setActionError("Please sign in to activate a weekly subscription crate.");
+      openAuthModal();
+      return;
+    }
     setSubmitting(true);
     setJustActivated(null);
+    setActionError(null);
     try {
       const created = await subscriptionService.createSubscription({
         plan: selectedPlan,
@@ -96,19 +104,30 @@ export default function SubscriptionsPage() {
       setActiveSubs((prev) => [created, ...prev]);
       setJustActivated(created.planName);
       setExcludedItems([]);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not start subscription.");
+      if (err?.status === 401) openAuthModal();
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleTogglePause = async (id) => {
-    const updated = await subscriptionService.toggleSubscriptionStatus(id);
-    setActiveSubs(updated);
+    try {
+      const updated = await subscriptionService.toggleSubscriptionStatus(id);
+      setActiveSubs(updated);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update subscription.");
+    }
   };
 
   const handleCancelSub = async (id) => {
-    const updated = await subscriptionService.cancelSubscription(id);
-    setActiveSubs(updated);
+    try {
+      const updated = await subscriptionService.cancelSubscription(id);
+      setActiveSubs(updated);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not cancel subscription.");
+    }
   };
 
   return (
@@ -394,6 +413,12 @@ export default function SubscriptionsPage() {
                       <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#E2EBD4] p-3 text-xs font-semibold text-[#1E3E2A]">
                         <CheckCircle2 className="h-4 w-4 shrink-0" />
                         <span>{justActivated} subscription activated!</span>
+                      </div>
+                    )}
+
+                    {actionError && (
+                      <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+                        {actionError}
                       </div>
                     )}
 

@@ -46,6 +46,7 @@ export default function CheckoutPage() {
   const selectedLocation = useLocationStore((s) => s.selectedLocation);
   const setSelectedLocation = useLocationStore((s) => s.setSelectedLocation);
   const userId = useAuthStore((s) => s.user?.id ?? null);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
@@ -62,6 +63,7 @@ export default function CheckoutPage() {
 
   const [addrModalOpen, setAddrModalOpen] = useState(false);
   const [addrForm, setAddrForm] = useState(EMPTY_ADDR_FORM);
+  const [addrError, setAddrError] = useState(null);
   const [savingAddr, setSavingAddr] = useState(false);
 
   const totals = computeCartTotals(items, selectedLocation, appliedPromo, catalogProducts);
@@ -106,6 +108,11 @@ export default function CheckoutPage() {
   }, [reloadKey, userId]);
 
   const openNewAddressModal = () => {
+    if (!userId) {
+      openAuthModal();
+      return;
+    }
+    setAddrError(null);
     setAddrForm({
       ...EMPTY_ADDR_FORM,
       pincode: selectedLocation?.pincode || serviceableLocations[0]?.pincode || "",
@@ -114,6 +121,7 @@ export default function CheckoutPage() {
   };
 
   const openEditAddressModal = (addr) => {
+    setAddrError(null);
     setAddrForm({
       id: addr.id,
       label: addr.label,
@@ -130,13 +138,19 @@ export default function CheckoutPage() {
 
   const handleSaveAddress = async (e) => {
     e.preventDefault();
+    if (!userId) {
+      setAddrError("Please sign in to save a delivery address.");
+      openAuthModal();
+      return;
+    }
     setSavingAddr(true);
+    setAddrError(null);
     try {
       const matchedLoc =
         serviceableLocations.find((l) => l.pincode === addrForm.pincode) ??
         serviceableLocations[0];
       if (!matchedLoc) {
-        setSubmitError("No serviceable Hyderabad pincodes loaded.");
+        setAddrError("No serviceable Hyderabad pincodes loaded.");
         return;
       }
       const updated = await addressService.saveAddress({
@@ -159,20 +173,34 @@ export default function CheckoutPage() {
       if (target) setSelectedAddressId(target.id);
       setSelectedLocation(matchedLoc);
       setAddrModalOpen(false);
+    } catch (err) {
+      setAddrError(err instanceof Error ? err.message : "Could not save delivery address.");
+      if (err?.status === 401) {
+        openAuthModal();
+      }
     } finally {
       setSavingAddr(false);
     }
   };
 
   const handleDeleteAddress = async (id) => {
-    const updated = await addressService.deleteAddress(id);
-    setAddresses(updated);
-    if (selectedAddressId === id && updated[0]) {
-      setSelectedAddressId(updated[0].id);
+    try {
+      const updated = await addressService.deleteAddress(id);
+      setAddresses(updated);
+      if (selectedAddressId === id && updated[0]) {
+        setSelectedAddressId(updated[0].id);
+      }
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Could not remove address.");
     }
   };
 
   const handlePlaceOrder = async () => {
+    if (!userId) {
+      setSubmitError("Please sign in before placing your order.");
+      openAuthModal();
+      return;
+    }
     const selectedAddr = addresses.find((a) => a.id === selectedAddressId);
     const selectedSlot = slots.find((s) => s.id === selectedSlotId);
     if (!selectedAddr) {
@@ -283,7 +311,16 @@ export default function CheckoutPage() {
               </Button>
             </div>
 
-            {addresses.length === 0 ? (
+            {!userId ? (
+              <div className="mt-4 rounded-2xl border border-[#C5D8AF] bg-[#EEF2E4] p-6 text-center">
+                <p className="text-sm font-medium text-[#1E3E2A]">
+                  Sign in to save your Hyderabad delivery address and complete checkout.
+                </p>
+                <Button onClick={openAuthModal} size="sm" className="mt-3">
+                  Sign In to Continue
+                </Button>
+              </div>
+            ) : addresses.length === 0 ? (
               <div className="mt-4 rounded-2xl border border-dashed border-[#DDD9C8] p-6 text-center">
                 <p className="text-sm text-[#5B6960]">No saved Hyderabad addresses yet.</p>
                 <Button onClick={openNewAddressModal} size="sm" className="mt-3">
@@ -674,6 +711,12 @@ export default function CheckoutPage() {
               />
               Set as default Hyderabad address
             </label>
+
+            {addrError && (
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {addrError}
+              </p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <Button
