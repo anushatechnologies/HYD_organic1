@@ -95,7 +95,7 @@ async function fetchProductsSource() {
     }
     const { data, error } = await supabase
       .from("products")
-      .select("*, product_variants(*)")
+      .select("*, product_variants:product_variants!product_id(*)")
       .eq("is_active", true);
     if (error) {
       throw new ServiceError(
@@ -256,7 +256,7 @@ export const catalogService = {
     }
     const { data, error } = await supabase
       .from("products")
-      .select("*, product_variants(*)")
+      .select("*, product_variants:product_variants!product_id(*)")
       .eq("slug", slug)
       .eq("is_active", true)
       .maybeSingle();
