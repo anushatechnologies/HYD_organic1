@@ -1,10 +1,10 @@
--- Hyd Organic Clerk Third-Party Auth Migration for Supabase (07_clerk_auth.sql)
+-- Hyd Organic Clerk-Only Third-Party Auth Migration for Supabase (07_clerk_auth.sql)
 -- Prerequisites:
 -- 1. Enable Clerk as a Third-Party Auth provider in Supabase Dashboard -> Authentication -> Third-Party Auth
 --    with your Clerk domain (e.g. clerk.hydorganic.com).
 -- 2. Run this script in Supabase SQL Editor AFTER 01_schema.sql, 02_rls_and_rpcs.sql, 04_grants.sql, and 06_admin.sql.
 
--- 1. Extract subject ('sub') as text for both Clerk IDs ("user_...") and Supabase UUIDs
+-- 1. Extract subject ('sub') as text for Clerk user IDs ("user_...")
 create or replace function public.requesting_user_id()
 returns text
 language sql
@@ -21,25 +21,19 @@ $$;
 
 grant execute on function public.requesting_user_id() to anon, authenticated;
 
--- 2. Safely compare profiles.id (UUID for Admin Supabase Auth) without casting Clerk user_... strings to UUID
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select exists (
-    select 1
-    from public.profiles
-    where id::text = public.requesting_user_id()
-      and role = 'admin'
-  );
-$$;
+-- 2. Remove Supabase Auth trigger & convert public.profiles.id from uuid -> text for Clerk Admin IDs
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
 
-grant execute on function public.is_admin() to authenticated;
-
--- 3. Drop policies referencing user_id before altering column types from uuid to text
+drop policy if exists "Users manage own profile" on public.profiles;
+drop policy if exists "Admins read all profiles" on public.profiles;
+drop policy if exists "Admins manage categories" on public.categories;
+drop policy if exists "Admins manage products" on public.products;
+drop policy if exists "Admins manage product_variants" on public.product_variants;
+drop policy if exists "Admins manage serviceable_locations" on public.serviceable_locations;
+drop policy if exists "Admins manage delivery_slots" on public.delivery_slots;
+drop policy if exists "Admins manage promo_codes" on public.promo_codes;
+drop policy if exists "Admins manage subscription_plans" on public.subscription_plans;
 drop policy if exists "Users manage own addresses" on public.addresses;
 drop policy if exists "Users manage own cart" on public.cart_items;
 drop policy if exists "Users manage own wishlist" on public.wishlist_items;
@@ -52,12 +46,19 @@ drop policy if exists "Admins manage order_timeline_events" on public.order_time
 drop policy if exists "Users manage own subscriptions" on public.user_subscriptions;
 drop policy if exists "Admins manage all user_subscriptions" on public.user_subscriptions;
 
--- 4. Drop auth.users FKs and convert user_id columns to text (preserving existing rows)
+drop policy if exists "Admin upload product-images" on storage.objects;
+drop policy if exists "Admin update product-images" on storage.objects;
+drop policy if exists "Admin delete product-images" on storage.objects;
+
+alter table public.profiles drop constraint if exists profiles_id_fkey;
 alter table public.addresses drop constraint if exists addresses_user_id_fkey;
 alter table public.cart_items drop constraint if exists cart_items_user_id_fkey;
 alter table public.wishlist_items drop constraint if exists wishlist_items_user_id_fkey;
 alter table public.orders drop constraint if exists orders_user_id_fkey;
 alter table public.user_subscriptions drop constraint if exists user_subscriptions_user_id_fkey;
+
+alter table public.profiles
+  alter column id type text using id::text;
 
 alter table public.addresses
   alter column user_id type text using user_id::text,
@@ -79,7 +80,71 @@ alter table public.user_subscriptions
   alter column user_id type text using user_id::text,
   alter column user_id set default public.requesting_user_id();
 
--- 5. Recreate RLS policies using public.requesting_user_id() + public.is_admin()
+-- 3. Update role guard & is_admin() to use Clerk text IDs
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.profiles
+    where id = public.requesting_user_id()
+      and role = 'admin'
+  );
+$$;
+
+grant execute on function public.is_admin() to authenticated;
+
+create or replace function public.guard_profile_role_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role
+     and public.requesting_user_id() is not null
+     and not public.is_admin() then
+    raise exception 'Only administrators can modify profile roles';
+  end if;
+  return new;
+end;
+$$;
+
+-- 4. Recreate RLS policies using public.requesting_user_id() and public.is_admin()
+create policy "Users manage own profile" on public.profiles
+  for all
+  using (id = public.requesting_user_id())
+  with check (id = public.requesting_user_id());
+
+create policy "Admins read all profiles" on public.profiles
+  for select
+  using (public.is_admin());
+
+create policy "Admins manage categories" on public.categories
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage products" on public.products
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage product_variants" on public.product_variants
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage serviceable_locations" on public.serviceable_locations
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage delivery_slots" on public.delivery_slots
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage promo_codes" on public.promo_codes
+  for all using (public.is_admin()) with check (public.is_admin());
+
+create policy "Admins manage subscription_plans" on public.subscription_plans
+  for all using (public.is_admin()) with check (public.is_admin());
+
 create policy "Users manage own addresses" on public.addresses
   for all
   using (user_id = public.requesting_user_id())
@@ -141,7 +206,23 @@ create policy "Admins manage all user_subscriptions" on public.user_subscription
   using (public.is_admin())
   with check (public.is_admin());
 
--- 6. Update place_order and cancel_my_order RPCs to use text Clerk user IDs
+create policy "Admin upload product-images"
+on storage.objects for insert
+to authenticated
+with check (bucket_id = 'product-images' and public.is_admin());
+
+create policy "Admin update product-images"
+on storage.objects for update
+to authenticated
+using (bucket_id = 'product-images' and public.is_admin())
+with check (bucket_id = 'product-images' and public.is_admin());
+
+create policy "Admin delete product-images"
+on storage.objects for delete
+to authenticated
+using (bucket_id = 'product-images' and public.is_admin());
+
+-- 5. Update place_order and cancel_my_order RPCs to use text Clerk user IDs
 create or replace function public.place_order(
   p_address_id uuid,
   p_slot_id text,
@@ -332,3 +413,7 @@ $$;
 grant execute on function public.place_order(uuid, text, text, text, jsonb) to authenticated;
 grant execute on function public.cancel_my_order(uuid) to authenticated;
 
+-- 6. Promote a Clerk admin user (copy your Clerk User ID from AdminLoginGate or Clerk Dashboard):
+-- insert into public.profiles (id, full_name, role)
+-- values ('user_2xxxxxxxxxxxxxxxxxxxxxxxxxx', 'Admin', 'admin')
+-- on conflict (id) do update set role = 'admin';
