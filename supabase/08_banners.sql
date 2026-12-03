@@ -41,3 +41,4 @@ with check (public.is_admin());
 
 grant select on public.banners to anon, authenticated;
 grant select, insert, update, delete on public.banners to authenticated;
+

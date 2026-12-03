@@ -1,6 +1,6 @@
 import { Component, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { ClerkProvider } from "@clerk/clerk-react";
+import { ClerkProvider } from "@clerk/react";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./index.css";
@@ -66,7 +66,7 @@ createRoot(document.getElementById("root")).render(
             variables: {
               colorPrimary: "#244D34",
               colorBackground: "#FAF9F2",
-              colorText: "#1B2A20",
+              colorForeground: "#1B2A20",
               borderRadius: "0.75rem",
             },
           }}

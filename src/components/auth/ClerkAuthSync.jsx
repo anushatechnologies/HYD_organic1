@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ClerkFailed, useAuth, useClerk, useSession, useUser } from "@clerk/clerk-react";
+import { ClerkFailed, useAuth, useClerk, useSession, useUser } from "@clerk/react";
 import { setClerkTokenGetter } from "@/lib/supabase";
 import { registerClerkHandlers, useAuthStore } from "@/store/useAuthStore";
 
