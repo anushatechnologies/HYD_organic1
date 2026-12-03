@@ -17,7 +17,6 @@ import { SearchBar } from "@/components/search/SearchBar";
 
 const NAV_LINKS = [
   { href: "/shop", label: "Shop All" },
-  { href: "/subscriptions", label: "Weekly Boxes" },
   { href: "/orders", label: "Orders" },
 ];
 

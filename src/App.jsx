@@ -16,7 +16,6 @@ const ProductDetailPage = lazy(() => import("@/pages/ProductDetailPage"));
 const CartPage = lazy(() => import("@/pages/CartPage"));
 const WishlistPage = lazy(() => import("@/pages/WishlistPage"));
 const CheckoutPage = lazy(() => import("@/pages/CheckoutPage"));
-const SubscriptionsPage = lazy(() => import("@/pages/SubscriptionsPage"));
 const OrdersPage = lazy(() => import("@/pages/OrdersPage"));
 const OrderTrackingPage = lazy(() => import("@/pages/OrderTrackingPage"));
 const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
@@ -91,7 +90,6 @@ export default function App() {
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
-                <Route path="/subscriptions" element={<SubscriptionsPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderTrackingPage />} />
                 <Route path="*" element={<NotFoundPage />} />

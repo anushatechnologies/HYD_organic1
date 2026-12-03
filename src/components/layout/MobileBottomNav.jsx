@@ -1,19 +1,19 @@
 import { Link, useLocation } from "react-router-dom";
-import { CalendarSync, Home, LayoutGrid, PackageCheck, ShoppingBag } from "lucide-react";
+import { Home, LayoutGrid, PackageCheck, ShoppingBag } from "lucide-react";
 import { computeCartTotals, useCartStore } from "@/store/useCartStore";
 
 export function MobileBottomNav() {
   const { pathname } = useLocation();
   const items = useCartStore((s) => s.items);
+  const catalogProducts = useCartStore((s) => s.catalogProducts);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const hasHydrated = useCartStore((s) => s.hasHydrated);
 
-  const { totalQuantity } = computeCartTotals(items);
+  const { totalQuantity } = computeCartTotals(items, null, null, catalogProducts);
 
   const navItems = [
     { href: "/", label: "Home", icon: Home },
     { href: "/shop", label: "Shop", icon: LayoutGrid },
-    { href: "/subscriptions", label: "Veg Box", icon: CalendarSync },
     { href: "/orders", label: "Orders", icon: PackageCheck },
   ];
 
@@ -22,7 +22,7 @@ export function MobileBottomNav() {
       aria-label="Mobile navigation"
       className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E4E1D2] bg-white/95 backdrop-blur-md md:hidden"
     >
-      <div className="grid grid-cols-5 items-center py-1.5">
+      <div className="grid grid-cols-4 items-center py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -69,4 +69,3 @@ export function MobileBottomNav() {
     </nav>
   );
 }
-

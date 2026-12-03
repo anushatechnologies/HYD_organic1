@@ -41,11 +41,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/subscriptions" className="hover:text-white transition-colors">
-                  Weekly Vegetable Boxes
-                </Link>
-              </li>
-              <li>
                 <Link to="/wishlist" className="hover:text-white transition-colors">
                   Saved Wishlist
                 </Link>

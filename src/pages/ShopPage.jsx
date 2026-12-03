@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, Sprout, X } from "lucide-react";
 import { catalogService } from "@/services";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function ShopPage() {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const categorySlug = searchParams.get("category") ?? "all";
@@ -219,22 +218,6 @@ export default function ShopPage() {
           </div>
         )}
       </div>
-
-      {!loading && !error && products.length > 0 && (
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#E4E1D2] bg-white p-5 sm:flex-row sm:items-center">
-          <div>
-            <p className="font-serif text-lg font-semibold text-[#1B2A20]">
-              Want weekly deliveries on autopilot?
-            </p>
-            <p className="text-sm text-[#5B6960]">
-              Save up to 17% on Essentials and Family Table weekly vegetable boxes.
-            </p>
-          </div>
-          <Button variant="secondary" onClick={() => navigate("/subscriptions")}>
-            Customize Weekly Box
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
