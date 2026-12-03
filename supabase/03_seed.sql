@@ -326,3 +326,4 @@ insert into public.subscription_plans (
    array['Deccan Baby Palak (500 g)','Red-Stemmed Gongura (250 g)','Amaranthus / Thotakura (250 g)','Methi / Fenugreek Greens (250 g)','Coriander & Mint Bundle (250 g)','Fresh Curry Leaves & Salad Cucumber (500 g)'],
    array['Gongura','Methi','Mint','Amaranthus','Cucumber'])
 on conflict (id) do nothing;
+

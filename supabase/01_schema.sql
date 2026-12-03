@@ -235,3 +235,4 @@ create index if not exists idx_orders_user_created on public.orders(user_id, cre
 create index if not exists idx_order_items_order on public.order_items(order_id);
 create index if not exists idx_order_timeline_order on public.order_timeline_events(order_id, sort_order);
 create index if not exists idx_user_subs_user on public.user_subscriptions(user_id, created_at desc);
+
