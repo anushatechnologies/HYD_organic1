@@ -8,7 +8,6 @@ export function AdminAuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [roleError, setRoleError] = useState("");
-  const [demoMode, setDemoMode] = useState(() => !isSupabaseConfigured);
 
   async function verifyAdminProfile(activeSession) {
     if (!activeSession?.user || !supabase) {
@@ -70,7 +69,6 @@ export function AdminAuthProvider({ children }) {
       if (!mounted) return;
       setSession(nextSession);
       if (nextSession) {
-        setDemoMode(false);
         await verifyAdminProfile(nextSession);
       } else {
         setProfile(null);
@@ -94,13 +92,11 @@ export function AdminAuthProvider({ children }) {
       password,
     });
     if (error) throw error;
-    setDemoMode(false);
     await verifyAdminProfile(data.session);
     return data.session;
   }
 
   async function signOut() {
-    setDemoMode(false);
     if (supabase) {
       await supabase.auth.signOut();
     }
@@ -115,7 +111,6 @@ export function AdminAuthProvider({ children }) {
   }
 
   const isAdmin = Boolean(session && profile?.role === "admin");
-  const canAccess = demoMode || isAdmin;
 
   return (
     <AdminAuthContext.Provider
@@ -126,11 +121,8 @@ export function AdminAuthProvider({ children }) {
         loading,
         roleError,
         isAdmin,
-        demoMode,
-        canAccess,
+        canAccess: isAdmin,
         isSupabaseConfigured,
-        enterDemoMode: () => setDemoMode(true),
-        exitDemoMode: () => setDemoMode(false),
         signIn,
         signOut,
         refreshRole,
@@ -146,4 +138,3 @@ export function useAdminAuth() {
   if (!ctx) throw new Error("useAdminAuth must be used inside AdminAuthProvider");
   return ctx;
 }
-

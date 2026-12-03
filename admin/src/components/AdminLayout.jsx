@@ -26,7 +26,7 @@ const NAV_ITEMS = [
 ];
 
 export function AdminLayout({ children }) {
-  const { user, profile, demoMode, signOut, exitDemoMode } = useAdminAuth();
+  const { user, profile, signOut } = useAdminAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const navContent = (
@@ -84,31 +84,20 @@ export function AdminLayout({ children }) {
       <div className="border-t border-white/10 p-4">
         <div className="mb-3 rounded-xl bg-white/10 px-3 py-2.5 text-xs">
           <p className="font-semibold text-white truncate">
-            {demoMode ? "Local Demo Sandbox" : profile?.full_name || "Admin Operator"}
+            {profile?.full_name || "Admin Operator"}
           </p>
           <p className="mt-0.5 truncate text-[#C5D8BD]">
-            {demoMode ? "Changes stay in memory" : user?.email || "Authenticated"}
+            {user?.email || "Authenticated"}
           </p>
         </div>
-        {demoMode ? (
-          <button
-            type="button"
-            onClick={exitDemoMode}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Exit Demo to Sign In
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={signOut}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign Out
+        </button>
       </div>
     </div>
   );
@@ -143,19 +132,9 @@ export function AdminLayout({ children }) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-                demoMode
-                  ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-[#C6D8AE] bg-[#E2EBD4] text-[#193825]"
-              }`}
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  demoMode ? "bg-amber-500" : "bg-[#244D34]"
-                }`}
-              />
-              {demoMode ? "LOCAL DEMO MODE" : "LIVE SUPABASE"}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C6D8AE] bg-[#E2EBD4] px-2.5 py-1 text-xs font-semibold text-[#193825]">
+              <span className="h-2 w-2 rounded-full bg-[#244D34]" />
+              LIVE SUPABASE
             </span>
           </div>
 

@@ -1,33 +1,6 @@
-import {
-  DEMO_CATEGORIES,
-  DEMO_LOCATIONS,
-  DEMO_ORDERS,
-  DEMO_PRODUCTS,
-  DEMO_PROMOS,
-  DEMO_SLOTS,
-  DEMO_SUBSCRIPTION_PLANS,
-  DEMO_USER_SUBSCRIPTIONS,
-} from "@/data/demoData";
 import { STORAGE_BUCKET, resolveMediaUrl, supabase } from "@/lib/supabase";
 
-let demoState = {
-  categories: structuredClone(DEMO_CATEGORIES),
-  products: structuredClone(DEMO_PRODUCTS),
-  orders: structuredClone(DEMO_ORDERS),
-  locations: structuredClone(DEMO_LOCATIONS),
-  slots: structuredClone(DEMO_SLOTS),
-  promos: structuredClone(DEMO_PROMOS),
-  plans: structuredClone(DEMO_SUBSCRIPTION_PLANS),
-  userSubscriptions: structuredClone(DEMO_USER_SUBSCRIPTIONS),
-  media: [
-    { name: "categories/cat-vegetables.jpg", url: "/images/cat-vegetables.jpg", size: 142000 },
-    { name: "categories/cat-greens.jpg", url: "/images/cat-greens.jpg", size: 128000 },
-    { name: "categories/cat-dairy-oils.jpg", url: "/images/cat-dairy-oils.jpg", size: 156000 },
-  ],
-};
-
-function requireClient(demoMode) {
-  if (demoMode) return null;
+function requireClient() {
   if (!supabase) {
     throw new Error("Supabase environment variables are not configured.");
   }
@@ -43,18 +16,8 @@ function formatError(err, fallback) {
   return msg;
 }
 
-// ---------------- OVERVIEW DASHBOARD ----------------
-export async function fetchDashboardSnapshot(demoMode = false) {
-  if (demoMode) {
-    return {
-      orders: demoState.orders,
-      products: demoState.products,
-      categories: demoState.categories,
-      userSubscriptions: demoState.userSubscriptions,
-      locations: demoState.locations,
-    };
-  }
-  const client = requireClient(false);
+export async function fetchDashboardSnapshot() {
+  const client = requireClient();
   const [ordersRes, productsRes, catsRes, subsRes, locsRes] = await Promise.all([
     client
       .from("orders")
@@ -85,10 +48,8 @@ export async function fetchDashboardSnapshot(demoMode = false) {
   };
 }
 
-// ---------------- ORDERS ----------------
-export async function listOrders(demoMode = false) {
-  if (demoMode) return demoState.orders;
-  const client = requireClient(false);
+export async function listOrders() {
+  const client = requireClient();
   const { data, error } = await client
     .from("orders")
     .select("*, order_items(*), order_timeline_events(*)")
@@ -102,42 +63,14 @@ export async function listOrders(demoMode = false) {
   }));
 }
 
-export async function updateOrderFulfillment(
-  { orderId, status, riderName, riderPhone, paymentStatus },
-  demoMode = false
-) {
-  if (demoMode) {
-    const rankMap = {
-      confirmed: 1,
-      harvesting: 2,
-      packed: 3,
-      out_for_delivery: 4,
-      delivered: 5,
-    };
-    demoState.orders = demoState.orders.map((ord) => {
-      if (ord.id !== orderId) return ord;
-      const targetRank = rankMap[status] ?? 0;
-      return {
-        ...ord,
-        status,
-        rider_name: riderName?.trim() || ord.rider_name,
-        rider_phone: riderPhone?.trim() || ord.rider_phone,
-        payment_status: paymentStatus || ord.payment_status,
-        order_timeline_events:
-          status === "cancelled"
-            ? ord.order_timeline_events
-            : (ord.order_timeline_events ?? []).map((ev) => ({
-                ...ev,
-                completed: ev.sort_order <= targetRank,
-                completed_at:
-                  ev.sort_order <= targetRank ? ev.completed_at || new Date().toISOString() : null,
-              })),
-      };
-    });
-    return;
-  }
-
-  const client = requireClient(false);
+export async function updateOrderFulfillment({
+  orderId,
+  status,
+  riderName,
+  riderPhone,
+  paymentStatus,
+}) {
+  const client = requireClient();
   const { error } = await client.rpc("admin_advance_order_status", {
     p_order_id: orderId,
     p_status: status,
@@ -148,10 +81,8 @@ export async function updateOrderFulfillment(
   if (error) throw new Error(formatError(error, "Failed to update order status."));
 }
 
-// ---------------- PRODUCTS & VARIANTS ----------------
-export async function listProducts(demoMode = false) {
-  if (demoMode) return demoState.products;
-  const client = requireClient(false);
+export async function listProducts() {
+  const client = requireClient();
   const { data, error } = await client
     .from("products")
     .select("*, product_variants(*)")
@@ -165,7 +96,7 @@ export async function listProducts(demoMode = false) {
   }));
 }
 
-export async function saveProductWithVariants(payload, variants, demoMode = false) {
+export async function saveProductWithVariants(payload, variants) {
   if (!variants || variants.length === 0) {
     throw new Error("Add at least one variant (pack size, price, MRP, SKU).");
   }
@@ -186,20 +117,7 @@ export async function saveProductWithVariants(payload, variants, demoMode = fals
     ? payload.default_variant_id
     : normalizedVariants[0].id;
 
-  if (demoMode) {
-    const nextProduct = {
-      ...payload,
-      default_variant_id: chosenDefaultId,
-      product_variants: normalizedVariants,
-    };
-    const exists = demoState.products.some((p) => p.id === payload.id);
-    demoState.products = exists
-      ? demoState.products.map((p) => (p.id === payload.id ? nextProduct : p))
-      : [nextProduct, ...demoState.products];
-    return nextProduct;
-  }
-
-  const client = requireClient(false);
+  const client = requireClient();
   const { product_variants: _ignored, ...productRow } = payload;
 
   const { error: prodErr } = await client
@@ -219,39 +137,27 @@ export async function saveProductWithVariants(payload, variants, demoMode = fals
   if (defErr) throw new Error(formatError(defErr, "Failed to assign default variant."));
 }
 
-export async function toggleProductFlag(productId, field, value, demoMode = false) {
-  if (demoMode) {
-    demoState.products = demoState.products.map((p) =>
-      p.id === productId ? { ...p, [field]: value } : p
-    );
-    return;
-  }
-  const client = requireClient(false);
+export async function toggleProductFlag(productId, field, value) {
+  const client = requireClient();
   const { error } = await client.from("products").update({ [field]: value }).eq("id", productId);
   if (error) throw new Error(formatError(error, "Failed to update product flag."));
 }
 
-export async function deleteProduct(productId, demoMode = false) {
-  if (demoMode) {
-    demoState.products = demoState.products.filter((p) => p.id !== productId);
-    return;
-  }
-  const client = requireClient(false);
+export async function deleteProduct(productId) {
+  const client = requireClient();
   const { error } = await client.from("products").delete().eq("id", productId);
   if (error) {
     throw new Error(
       formatError(
         error,
-        "Cannot delete product (it may be referenced by existing orders — mark Active = false instead)."
+        "Cannot delete product (it may be referenced by existing orders — mark Visible = false instead)."
       )
     );
   }
 }
 
-// ---------------- CATEGORIES ----------------
-export async function listCategories(demoMode = false) {
-  if (demoMode) return demoState.categories;
-  const client = requireClient(false);
+export async function listCategories() {
+  const client = requireClient();
   const { data, error } = await client
     .from("categories")
     .select("*")
@@ -260,39 +166,20 @@ export async function listCategories(demoMode = false) {
   return data ?? [];
 }
 
-export async function saveCategory(cat, demoMode = false) {
-  if (demoMode) {
-    const exists = demoState.categories.some((c) => c.id === cat.id);
-    demoState.categories = exists
-      ? demoState.categories.map((c) => (c.id === cat.id ? cat : c))
-      : [...demoState.categories, cat];
-    return;
-  }
-  const client = requireClient(false);
+export async function saveCategory(cat) {
+  const client = requireClient();
   const { error } = await client.from("categories").upsert(cat, { onConflict: "id" });
   if (error) throw new Error(formatError(error, "Failed to save category."));
 }
 
-export async function deleteCategory(categoryId, demoMode = false) {
-  if (demoMode) {
-    demoState.categories = demoState.categories.filter((c) => c.id !== categoryId);
-    return;
-  }
-  const client = requireClient(false);
+export async function deleteCategory(categoryId) {
+  const client = requireClient();
   const { error } = await client.from("categories").delete().eq("id", categoryId);
   if (error) throw new Error(formatError(error, "Cannot delete category in use by products."));
 }
 
-// ---------------- SUBSCRIPTIONS & PROMOS ----------------
-export async function listSubscriptionsAndPromos(demoMode = false) {
-  if (demoMode) {
-    return {
-      userSubscriptions: demoState.userSubscriptions,
-      plans: demoState.plans,
-      promos: demoState.promos,
-    };
-  }
-  const client = requireClient(false);
+export async function listSubscriptionsAndPromos() {
+  const client = requireClient();
   const [userSubsRes, plansRes, promosRes] = await Promise.all([
     client.from("user_subscriptions").select("*").order("created_at", { ascending: false }),
     client.from("subscription_plans").select("*").order("weekly_price", { ascending: true }),
@@ -307,61 +194,33 @@ export async function listSubscriptionsAndPromos(demoMode = false) {
   };
 }
 
-export async function updateUserSubscriptionStatus(subId, status, demoMode = false) {
-  if (demoMode) {
-    demoState.userSubscriptions = demoState.userSubscriptions.map((s) =>
-      s.id === subId ? { ...s, status } : s
-    );
-    return;
-  }
-  const client = requireClient(false);
+export async function updateUserSubscriptionStatus(subId, status) {
+  const client = requireClient();
   const { error } = await client.from("user_subscriptions").update({ status }).eq("id", subId);
   if (error) throw new Error(formatError(error, "Failed to update subscription status."));
 }
 
-export async function saveSubscriptionPlan(plan, demoMode = false) {
-  if (demoMode) {
-    const exists = demoState.plans.some((p) => p.id === plan.id);
-    demoState.plans = exists
-      ? demoState.plans.map((p) => (p.id === plan.id ? plan : p))
-      : [...demoState.plans, plan];
-    return;
-  }
-  const client = requireClient(false);
+export async function saveSubscriptionPlan(plan) {
+  const client = requireClient();
   const { error } = await client.from("subscription_plans").upsert(plan, { onConflict: "id" });
   if (error) throw new Error(formatError(error, "Failed to save subscription plan."));
 }
 
-export async function savePromoCode(promo, demoMode = false) {
+export async function savePromoCode(promo) {
   const payload = { ...promo, code: promo.code.trim().toUpperCase() };
-  if (demoMode) {
-    const exists = demoState.promos.some((p) => p.code === payload.code);
-    demoState.promos = exists
-      ? demoState.promos.map((p) => (p.code === payload.code ? payload : p))
-      : [...demoState.promos, payload];
-    return;
-  }
-  const client = requireClient(false);
+  const client = requireClient();
   const { error } = await client.from("promo_codes").upsert(payload, { onConflict: "code" });
   if (error) throw new Error(formatError(error, "Failed to save promo code."));
 }
 
-export async function deletePromoCode(code, demoMode = false) {
-  if (demoMode) {
-    demoState.promos = demoState.promos.filter((p) => p.code !== code);
-    return;
-  }
-  const client = requireClient(false);
+export async function deletePromoCode(code) {
+  const client = requireClient();
   const { error } = await client.from("promo_codes").delete().eq("code", code);
   if (error) throw new Error(formatError(error, "Cannot delete promo code (may be referenced on orders)."));
 }
 
-// ---------------- HYDERABAD ZONES & SLOTS ----------------
-export async function listZonesAndSlots(demoMode = false) {
-  if (demoMode) {
-    return { locations: demoState.locations, slots: demoState.slots };
-  }
-  const client = requireClient(false);
+export async function listZonesAndSlots() {
+  const client = requireClient();
   const [locsRes, slotsRes] = await Promise.all([
     client.from("serviceable_locations").select("*").order("pincode", { ascending: true }),
     client.from("delivery_slots").select("*").order("sort_order", { ascending: true }),
@@ -374,60 +233,34 @@ export async function listZonesAndSlots(demoMode = false) {
   };
 }
 
-export async function saveLocation(loc, demoMode = false) {
-  if (demoMode) {
-    const exists = demoState.locations.some((l) => l.pincode === loc.pincode);
-    demoState.locations = exists
-      ? demoState.locations.map((l) => (l.pincode === loc.pincode ? loc : l))
-      : [...demoState.locations, loc];
-    return;
-  }
-  const client = requireClient(false);
+export async function saveLocation(loc) {
+  const client = requireClient();
   const { error } = await client
     .from("serviceable_locations")
     .upsert(loc, { onConflict: "pincode" });
   if (error) throw new Error(formatError(error, "Failed to save serviceable pincode."));
 }
 
-export async function deleteLocation(pincode, demoMode = false) {
-  if (demoMode) {
-    demoState.locations = demoState.locations.filter((l) => l.pincode !== pincode);
-    return;
-  }
-  const client = requireClient(false);
+export async function deleteLocation(pincode) {
+  const client = requireClient();
   const { error } = await client.from("serviceable_locations").delete().eq("pincode", pincode);
   if (error) throw new Error(formatError(error, "Cannot delete pincode in use."));
 }
 
-export async function saveDeliverySlot(slot, demoMode = false) {
-  if (demoMode) {
-    const exists = demoState.slots.some((s) => s.id === slot.id);
-    demoState.slots = exists
-      ? demoState.slots.map((s) => (s.id === slot.id ? slot : s))
-      : [...demoState.slots, slot];
-    return;
-  }
-  const client = requireClient(false);
+export async function saveDeliverySlot(slot) {
+  const client = requireClient();
   const { error } = await client.from("delivery_slots").upsert(slot, { onConflict: "id" });
   if (error) throw new Error(formatError(error, "Failed to save delivery slot."));
 }
 
-export async function deleteDeliverySlot(slotId, demoMode = false) {
-  if (demoMode) {
-    demoState.slots = demoState.slots.filter((s) => s.id !== slotId);
-    return;
-  }
-  const client = requireClient(false);
+export async function deleteDeliverySlot(slotId) {
+  const client = requireClient();
   const { error } = await client.from("delivery_slots").delete().eq("id", slotId);
   if (error) throw new Error(formatError(error, "Failed to delete delivery slot."));
 }
 
-// ---------------- STORAGE MEDIA ----------------
-export async function listStorageMedia(folder = "", demoMode = false) {
-  if (demoMode) {
-    return demoState.media.filter((m) => !folder || m.name.startsWith(`${folder}/`));
-  }
-  const client = requireClient(false);
+export async function listStorageMedia(folder = "") {
+  const client = requireClient();
   const prefix = folder.replace(/^\/+|\/+$/g, "");
   const { data, error } = await client.storage.from(STORAGE_BUCKET).list(prefix, {
     limit: 100,
@@ -448,19 +281,12 @@ export async function listStorageMedia(folder = "", demoMode = false) {
     });
 }
 
-export async function uploadStorageMedia(file, folder = "products", demoMode = false) {
+export async function uploadStorageMedia(file, folder = "products") {
   const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]+/g, "-").toLowerCase()}`;
   const cleanFolder = folder.replace(/^\/+|\/+$/g, "");
   const objectPath = cleanFolder ? `${cleanFolder}/${safeName}` : safeName;
 
-  if (demoMode) {
-    const objectUrl = URL.createObjectURL(file);
-    const created = { name: objectPath, url: objectUrl, size: file.size };
-    demoState.media = [created, ...demoState.media];
-    return created;
-  }
-
-  const client = requireClient(false);
+  const client = requireClient();
   const { error } = await client.storage.from(STORAGE_BUCKET).upload(objectPath, file, {
     cacheControl: "3600",
     upsert: true,
@@ -473,13 +299,8 @@ export async function uploadStorageMedia(file, folder = "products", demoMode = f
   };
 }
 
-export async function deleteStorageMedia(objectPath, demoMode = false) {
-  if (demoMode) {
-    demoState.media = demoState.media.filter((m) => m.name !== objectPath);
-    return;
-  }
-  const client = requireClient(false);
+export async function deleteStorageMedia(objectPath) {
+  const client = requireClient();
   const { error } = await client.storage.from(STORAGE_BUCKET).remove([objectPath]);
   if (error) throw new Error(formatError(error, "Failed to delete storage object."));
 }
-

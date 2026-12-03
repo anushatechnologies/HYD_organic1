@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, RefreshCw, Search, Truck, X } from "lucide-react";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/StatusBadge";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import {
   ORDER_STATUSES,
@@ -12,8 +11,7 @@ import {
 import { listOrders, updateOrderFulfillment } from "@/services/adminService";
 
 export default function OrdersPage() {
-  const { demoMode } = useAdminAuth();
-  const fetcher = useCallback(() => listOrders(demoMode), [demoMode]);
+  const fetcher = useCallback(() => listOrders(), []);
   const { data: orders, loading, error, setError, reload: load } = useAdminQuery(fetcher, []);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -41,16 +39,13 @@ export default function OrdersPage() {
     setSaving(true);
     setError("");
     try {
-      await updateOrderFulfillment(
-        {
-          orderId: selectedOrder.id,
-          status: editStatus,
-          riderName: editRiderName,
-          riderPhone: editRiderPhone,
-          paymentStatus: editPaymentStatus,
-        },
-        demoMode
-      );
+      await updateOrderFulfillment({
+        orderId: selectedOrder.id,
+        status: editStatus,
+        riderName: editRiderName,
+        riderPhone: editRiderPhone,
+        paymentStatus: editPaymentStatus,
+      });
       setToast(`Updated ${selectedOrder.order_number} to ${ORDER_STATUS_META[editStatus]?.label || editStatus}`);
       setSelectedOrder(null);
       await load();

@@ -1,6 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, MapPin, Navigation, Search, XCircle } from "lucide-react";
-import { HYDERABAD_LOCATIONS } from "@/data/locations";
 import { locationService } from "@/services";
 import { useLocationStore } from "@/store/useLocationStore";
 import { Button } from "@/components/ui/button";
@@ -16,10 +15,17 @@ import { Input } from "@/components/ui/input";
 export function LocationModal() {
   const {
     selectedLocation,
+    locations,
     isLocationModalOpen,
     closeLocationModal,
     setSelectedLocation,
   } = useLocationStore();
+
+  useEffect(() => {
+    if (isLocationModalOpen && locations.length === 0) {
+      locationService.getServiceableLocations().catch(() => {});
+    }
+  }, [isLocationModalOpen, locations.length]);
 
   const [pincodeInput, setPincodeInput] = useState("");
   const [checking, setChecking] = useState(false);
@@ -125,8 +131,8 @@ export function LocationModal() {
             Popular Hyderabad Zones
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {HYDERABAD_LOCATIONS.map((loc) => {
-              const isActive = selectedLocation.pincode === loc.pincode;
+            {locations.map((loc) => {
+              const isActive = selectedLocation?.pincode === loc.pincode;
               return (
                 <button
                   key={loc.pincode}

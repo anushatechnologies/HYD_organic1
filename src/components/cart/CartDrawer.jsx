@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 export function CartDrawer() {
   const {
     items,
+    catalogProducts,
     isDrawerOpen,
     appliedPromo,
     closeDrawer,
@@ -35,11 +36,11 @@ export function CartDrawer() {
   const [promoError, setPromoError] = useState(null);
   const [promoLoading, setPromoLoading] = useState(false);
 
-  const totals = computeCartTotals(items, selectedLocation, appliedPromo);
-  const freeProgress = Math.min(
-    100,
-    Math.round((totals.subtotal / totals.freeDeliveryThreshold) * 100)
-  );
+  const totals = computeCartTotals(items, selectedLocation, appliedPromo, catalogProducts);
+  const freeProgress =
+    totals.freeDeliveryThreshold > 0
+      ? Math.min(100, Math.round((totals.subtotal / totals.freeDeliveryThreshold) * 100))
+      : 100;
 
   const handleApplyPromo = async (e) => {
     e.preventDefault();
@@ -87,7 +88,9 @@ export function CartDrawer() {
                     Your Harvest Basket
                   </h2>
                   <p className="text-xs text-[#5B6960]">
-                    Delivering to {selectedLocation.area} ({selectedLocation.pincode})
+                    {selectedLocation
+                      ? `Delivering to ${selectedLocation.area} (${selectedLocation.pincode})`
+                      : "Select your Hyderabad delivery area"}
                   </p>
                 </div>
               </div>

@@ -9,7 +9,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { formatINR, slugify } from "@/lib/format";
 import { resolveMediaUrl } from "@/lib/supabase";
@@ -30,16 +29,16 @@ function createBlankProduct(categories) {
     slug: "",
     name: "",
     local_name: "",
-    category_slug: categories[0]?.slug || "vegetables",
+    category_slug: categories[0]?.slug || "",
     short_description: "",
     description: "",
     images: [],
     default_variant_id: varId,
-    tagsText: "5 AM Harvest",
+    tagsText: "",
     ingredientsText: "",
-    farmRegion: "Chevella, Telangana",
-    harvestWindow: "5:00 AM daily",
-    storage_tips: "Store in a cool, ventilated basket or refrigerator crisper.",
+    farmRegion: "",
+    harvestWindow: "",
+    storage_tips: "",
     is_featured: false,
     is_bestseller: false,
     is_seasonal: false,
@@ -48,12 +47,12 @@ function createBlankProduct(categories) {
     variants: [
       {
         id: varId,
-        weight_label: "500 g",
-        price: 45,
-        mrp: 58,
-        stock_qty: 50,
+        weight_label: "",
+        price: 0,
+        mrp: 0,
+        stock_qty: 0,
         in_stock: true,
-        sku: `HYD-${Math.floor(1000 + Math.random() * 9000)}`,
+        sku: "",
       },
     ],
   };
@@ -62,11 +61,10 @@ function createBlankProduct(categories) {
 const EMPTY_CATALOG = { products: [], categories: [] };
 
 export default function ProductsPage() {
-  const { demoMode } = useAdminAuth();
   const fetcher = useCallback(async () => {
-    const [prods, cats] = await Promise.all([listProducts(demoMode), listCategories(demoMode)]);
+    const [prods, cats] = await Promise.all([listProducts(), listCategories()]);
     return { products: prods, categories: cats };
-  }, [demoMode]);
+  }, []);
 
   const {
     data: catalog,
@@ -122,7 +120,7 @@ export default function ProductsPage() {
 
   async function handleToggle(productId, field, nextVal) {
     try {
-      await toggleProductFlag(productId, field, nextVal, demoMode);
+      await toggleProductFlag(productId, field, nextVal);
       setCatalog((prev) => ({
         ...prev,
         products: prev.products.map((p) =>
@@ -140,7 +138,7 @@ export default function ProductsPage() {
     setUploadingImage(true);
     setError("");
     try {
-      const uploaded = await uploadStorageMedia(file, "products", demoMode);
+      const uploaded = await uploadStorageMedia(file, "products");
       setEditing((prev) => ({
         ...prev,
         images: [...(prev.images || []), uploaded.name],
@@ -219,7 +217,7 @@ export default function ProductsPage() {
         category_slug: editing.category_slug,
         short_description: editing.short_description.trim(),
         description: editing.description.trim() || editing.short_description.trim(),
-        images: editing.images?.length ? editing.images : ["/images/cat-vegetables.jpg"],
+        images: editing.images || [],
         default_variant_id: editing.default_variant_id,
         tags: editing.tagsText
           .split(",")
@@ -243,7 +241,7 @@ export default function ProductsPage() {
         is_active: Boolean(editing.is_active),
       };
 
-      await saveProductWithVariants(payload, editing.variants, demoMode);
+      await saveProductWithVariants(payload, editing.variants);
       setToast(`Saved "${payload.name}"`);
       setEditing(null);
       await load();
@@ -258,7 +256,7 @@ export default function ProductsPage() {
     if (!window.confirm(`Delete "${prod.name}"?`)) return;
     setError("");
     try {
-      await deleteProduct(prod.id, demoMode);
+      await deleteProduct(prod.id);
       setToast(`Deleted "${prod.name}"`);
       await load();
     } catch (err) {
@@ -381,11 +379,17 @@ export default function ProductsPage() {
                     <tr key={prod.id} className="hover:bg-[#FAF9F2]/60">
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <img
-                            src={thumb || "/images/cat-vegetables.jpg"}
-                            alt={prod.name}
-                            className="h-11 w-11 rounded-lg border border-[#E4E1D2] object-cover"
-                          />
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={prod.name}
+                              className="h-11 w-11 rounded-lg border border-[#E4E1D2] object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E1D2] bg-[#FAF9F2] text-xs font-semibold text-[#5B6960]">
+                              —
+                            </div>
+                          )}
                           <div>
                             <p className="font-semibold text-[#193825]">{prod.name}</p>
                             <p className="text-xs text-[#5B6960]">

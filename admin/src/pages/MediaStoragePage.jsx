@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { AlertCircle, CheckCircle2, Copy, Trash2, Upload, X } from "lucide-react";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { STORAGE_BUCKET } from "@/lib/supabase";
 import {
@@ -12,9 +11,8 @@ import {
 const FOLDERS = ["products", "categories", "banners", ""];
 
 export default function MediaStoragePage() {
-  const { demoMode } = useAdminAuth();
   const [folder, setFolder] = useState("products");
-  const fetcher = useCallback(() => listStorageMedia(folder, demoMode), [folder, demoMode]);
+  const fetcher = useCallback(() => listStorageMedia(folder), [folder]);
   const { data: items, loading, error, setError, reload: load } = useAdminQuery(fetcher, []);
   const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState("");
@@ -25,7 +23,7 @@ export default function MediaStoragePage() {
     setUploading(true);
     setError("");
     try {
-      const created = await uploadStorageMedia(file, folder || "products", demoMode);
+      const created = await uploadStorageMedia(file, folder || "products");
       setToast(`Uploaded ${created.name}`);
       await load();
     } catch (err) {
@@ -39,7 +37,7 @@ export default function MediaStoragePage() {
   async function handleDelete(item) {
     if (!window.confirm(`Delete "${item.name}" from ${STORAGE_BUCKET}?`)) return;
     try {
-      await deleteStorageMedia(item.name, demoMode);
+      await deleteStorageMedia(item.name);
       setToast(`Deleted ${item.name}`);
       await load();
     } catch (err) {

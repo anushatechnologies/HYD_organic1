@@ -1,5 +1,5 @@
-import { DELIVERY_SLOTS, HYDERABAD_LOCATIONS } from "@/data/locations";
 import { supabase } from "@/lib/supabase";
+import { useLocationStore } from "@/store/useLocationStore";
 import { ServiceError } from "./apiClient";
 
 function mapLocationRow(row) {
@@ -10,6 +10,7 @@ function mapLocationRow(row) {
     deliveryEta: row.delivery_eta,
     serviceable: Boolean(row.serviceable),
     minOrderFreeDelivery: row.min_order_free_delivery,
+    standardDeliveryFee: row.standard_delivery_fee ?? 0,
   };
 }
 
@@ -31,21 +32,22 @@ let slotsCache = null;
 export const locationService = {
   async getServiceableLocations() {
     if (locationsCache) return locationsCache;
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("serviceable_locations")
-          .select("*")
-          .order("pincode", { ascending: true });
-        if (!error && Array.isArray(data) && data.length > 0) {
-          locationsCache = data.map(mapLocationRow);
-          return locationsCache;
-        }
-      } catch {
-        // Fallback to local locations
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    locationsCache = HYDERABAD_LOCATIONS;
+    const { data, error } = await supabase
+      .from("serviceable_locations")
+      .select("*")
+      .order("pincode", { ascending: true });
+    if (error) {
+      throw new ServiceError(
+        error.message || "Could not load serviceable locations from database.",
+        500,
+        true
+      );
+    }
+    locationsCache = (data ?? []).map(mapLocationRow);
+    useLocationStore.getState().setLocations(locationsCache);
     return locationsCache;
   },
 
@@ -66,37 +68,30 @@ export const locationService = {
       };
     }
 
-    if (pincode.startsWith("500") || pincode.startsWith("501") || pincode.startsWith("502")) {
-      return {
-        serviceable: false,
-        message: `Pincode ${pincode} is currently outside our chilled van route. We're expanding across Greater Hyderabad soon.`,
-      };
-    }
-
     return {
       serviceable: false,
-      message: `Hyd Organic currently delivers exclusively within Hyderabad & Secunderabad (500xxx pincodes).`,
+      message: `Pincode ${pincode} is currently outside our active delivery route.`,
     };
   },
 
   async getDeliverySlots() {
     if (slotsCache) return slotsCache;
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("delivery_slots")
-          .select("*")
-          .eq("available", true)
-          .order("sort_order", { ascending: true });
-        if (!error && Array.isArray(data) && data.length > 0) {
-          slotsCache = data.map(mapSlotRow);
-          return slotsCache;
-        }
-      } catch {
-        // Fallback to local delivery slots
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    slotsCache = DELIVERY_SLOTS;
+    const { data, error } = await supabase
+      .from("delivery_slots")
+      .select("*")
+      .eq("available", true)
+      .order("sort_order", { ascending: true });
+    if (error) {
+      throw new ServiceError(
+        error.message || "Could not load delivery slots from database.",
+        500,
+        true
+      );
+    }
+    slotsCache = (data ?? []).map(mapSlotRow);
     return slotsCache;
   },
 };

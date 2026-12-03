@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, PackageCheck, RotateCcw } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { orderService } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -57,13 +56,8 @@ export default function OrdersPage() {
 
   const handleReorder = (order) => {
     for (const item of order.items) {
-      const product = PRODUCTS.find((p) => p.id === item.productId);
-      if (!product) continue;
-      const variant =
-        product.variants.find((v) => v.weightLabel === item.weightLabel) ??
-        product.variants[0];
-      if (variant) {
-        addItem(product.id, variant.id, item.quantity);
+      if (item.productId && item.variantId) {
+        addItem(item.productId, item.variantId, item.quantity);
       }
     }
     openDrawer();

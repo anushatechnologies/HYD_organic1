@@ -90,8 +90,8 @@ export default function SubscriptionsPage() {
         deliveryDay,
         deliverySlotLabel,
         excludedItems,
-        addressLabel: selectedLocation.area,
-        pincode: selectedLocation.pincode,
+        addressLabel: selectedLocation?.area || "Hyderabad",
+        pincode: selectedLocation?.pincode || "",
       });
       setActiveSubs((prev) => [created, ...prev]);
       setJustActivated(created.planName);
@@ -124,7 +124,8 @@ export default function SubscriptionsPage() {
               Fresh Telangana harvest, curated for your week.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#435247] sm:text-base">
-              Skip the weekly market run. Choose a curated crate size, exclude up to two vegetables you do not cook, and pause or resume deliveries anytime for {selectedLocation.area} ({selectedLocation.pincode}).
+              Skip the weekly market run. Choose a curated crate size, exclude up to two vegetables you do not cook, and pause or resume deliveries anytime
+              {selectedLocation ? ` for ${selectedLocation.area} (${selectedLocation.pincode}).` : "."}
             </p>
           </div>
           <div className="relative order-1 h-48 sm:h-64 lg:order-2 lg:col-span-5 lg:h-full">
@@ -383,7 +384,9 @@ export default function SubscriptionsPage() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#5B6960]">
-                      Delivering to {selectedLocation.area} ({selectedLocation.pincode}) every{" "}
+                      {selectedLocation
+                        ? `Delivering to ${selectedLocation.area} (${selectedLocation.pincode}) every `
+                        : "Delivering every "}
                       {deliveryDay} · {deliverySlotLabel}
                     </p>
 

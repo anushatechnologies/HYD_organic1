@@ -24,6 +24,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const { pathname } = useLocation();
   const items = useCartStore((s) => s.items);
+  const catalogProducts = useCartStore((s) => s.catalogProducts);
   const openDrawer = useCartStore((s) => s.openDrawer);
   const cartHydrated = useCartStore((s) => s.hasHydrated);
 
@@ -37,12 +38,15 @@ export function Navbar() {
   const openAuthModal = useAuthStore((s) => s.openAuthModal);
   const signOut = useAuthStore((s) => s.signOut);
 
-  const totals = computeCartTotals(items, selectedLocation);
+  const totals = computeCartTotals(items, selectedLocation, null, catalogProducts);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#E4E1D2]/90 bg-[#FAF9F2]/95 backdrop-blur-md">
       <div className="bg-[#244D34] px-3 py-1.5 text-center text-[11px] font-medium tracking-wide text-[#E2EBD4] sm:px-4 sm:text-xs">
-        Morning 6–9 AM &amp; Evening 5–8 PM deliveries in Hyderabad · Free above ₹{selectedLocation.minOrderFreeDelivery}
+        Morning 6–9 AM &amp; Evening 5–8 PM deliveries in Hyderabad
+        {selectedLocation?.minOrderFreeDelivery
+          ? ` · Free above ₹${selectedLocation.minOrderFreeDelivery}`
+          : ""}
       </div>
 
       <div className="mx-auto max-w-7xl px-3.5 py-2.5 sm:px-6 sm:py-3 lg:px-8">
@@ -71,12 +75,14 @@ export function Navbar() {
               <MapPin className="h-3.5 w-3.5 shrink-0 text-[#244D34]" />
               <div className="max-w-[120px] lg:max-w-[125px] xl:max-w-[170px]">
                 <span className="block truncate text-xs font-semibold text-[#1B2A20]">
-                  {selectedLocation.area}
+                  {selectedLocation?.area || "Select Area"}
                 </span>
               </div>
-              <span className="hidden text-[11px] font-medium text-[#5B6960] xl:inline">
-                {selectedLocation.pincode}
-              </span>
+              {selectedLocation?.pincode && (
+                <span className="hidden text-[11px] font-medium text-[#5B6960] xl:inline">
+                  {selectedLocation.pincode}
+                </span>
+              )}
               <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#5B6960]" />
             </button>
           </div>
@@ -168,7 +174,7 @@ export function Navbar() {
           >
             <MapPin className="h-3.5 w-3.5 shrink-0 text-[#244D34]" />
             <span className="truncate text-xs font-semibold text-[#1B2A20]">
-              {selectedLocation.area}
+              {selectedLocation?.area || "Select Area"}
             </span>
             <ChevronDown className="h-3 w-3 shrink-0 text-[#5B6960]" />
           </button>

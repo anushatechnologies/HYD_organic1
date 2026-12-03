@@ -299,8 +299,14 @@ export default function ProductDetailPage() {
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE0] pt-3.5 text-xs text-[#5B6960]">
               <span className="inline-flex items-center gap-1.5">
                 <Truck className="h-4 w-4 text-[#244D34]" />
-                {selectedLocation.area} ({selectedLocation.pincode}):{" "}
-                <strong className="text-[#1B2A20]">{selectedLocation.deliveryEta}</strong>
+                {selectedLocation ? (
+                  <>
+                    {selectedLocation.area} ({selectedLocation.pincode}):{" "}
+                    <strong className="text-[#1B2A20]">{selectedLocation.deliveryEta}</strong>
+                  </>
+                ) : (
+                  "Select a Hyderabad pincode for delivery timing"
+                )}
               </span>
               <button
                 type="button"

@@ -1,23 +1,39 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { DEFAULT_LOCATION } from "@/data/locations";
 
 export const useLocationStore = create(
   persist(
     (set) => ({
-      selectedLocation: DEFAULT_LOCATION,
-      recentPincodes: ["500033", "500032", "500034"],
+      selectedLocation: null,
+      locations: [],
+      recentPincodes: [],
       isLocationModalOpen: false,
       hasHydrated: true,
       setHasHydrated: (state) => set({ hasHydrated: state }),
 
+      setLocations: (locations) =>
+        set((state) => {
+          if (!Array.isArray(locations) || locations.length === 0) {
+            return { locations: [] };
+          }
+          const matchedCurrent = state.selectedLocation
+            ? locations.find((l) => l.pincode === state.selectedLocation.pincode)
+            : null;
+          return {
+            locations,
+            selectedLocation: matchedCurrent ?? locations[0],
+          };
+        }),
+
       setSelectedLocation: (location) =>
         set((state) => ({
           selectedLocation: location,
-          recentPincodes: [
-            location.pincode,
-            ...state.recentPincodes.filter((p) => p !== location.pincode),
-          ].slice(0, 4),
+          recentPincodes: location?.pincode
+            ? [
+                location.pincode,
+                ...state.recentPincodes.filter((p) => p !== location.pincode),
+              ].slice(0, 4)
+            : state.recentPincodes,
           isLocationModalOpen: false,
         })),
 
@@ -37,4 +53,3 @@ export const useLocationStore = create(
     }
   )
 );
-

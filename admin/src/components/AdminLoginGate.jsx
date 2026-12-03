@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Leaf, Lock, RefreshCw } from "lucide-react";
+import { AlertTriangle, Leaf, Lock, RefreshCw } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
 export function AdminLoginGate() {
@@ -11,7 +11,6 @@ export function AdminLoginGate() {
     signIn,
     signOut,
     refreshRole,
-    enterDemoMode,
   } = useAdminAuth();
 
   const [email, setEmail] = useState("");
@@ -104,7 +103,7 @@ on conflict (id) do update set role = 'admin';`}
             {!isSupabaseConfigured && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
                 Supabase env keys were not found. Add <code>VITE_SUPABASE_URL</code> and{" "}
-                <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> or use Local Demo Mode below.
+                <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to <code>.env.local</code>.
               </div>
             )}
 
@@ -152,17 +151,6 @@ on conflict (id) do update set role = 'admin';`}
             </button>
           </form>
         )}
-
-        <div className="mt-6 border-t border-[#E4E1D2] pt-4">
-          <button
-            type="button"
-            onClick={enterDemoMode}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C6D8AE] bg-[#E2EBD4]/60 px-4 py-2 text-xs font-semibold text-[#193825] transition hover:bg-[#E2EBD4]"
-          >
-            <CheckCircle2 className="h-4 w-4" />
-            Preview Local Demo Sandbox (No SQL Required)
-          </button>
-        </div>
       </div>
     </div>
   );

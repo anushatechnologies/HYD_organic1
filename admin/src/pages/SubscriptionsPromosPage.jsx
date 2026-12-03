@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { AlertCircle, CheckCircle2, Plus, Trash2, X } from "lucide-react";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { formatDate, formatINR } from "@/lib/format";
 import {
@@ -14,9 +13,8 @@ import {
 const EMPTY_SUB_DATA = { userSubscriptions: [], plans: [], promos: [] };
 
 export default function SubscriptionsPromosPage() {
-  const { demoMode } = useAdminAuth();
   const [tab, setTab] = useState("subscriptions");
-  const fetcher = useCallback(() => listSubscriptionsAndPromos(demoMode), [demoMode]);
+  const fetcher = useCallback(() => listSubscriptionsAndPromos(), []);
   const { data: subData, loading, error, setError, reload: load } = useAdminQuery(
     fetcher,
     EMPTY_SUB_DATA
@@ -34,7 +32,7 @@ export default function SubscriptionsPromosPage() {
   async function handleSubStatus(subId, nextStatus) {
     setError("");
     try {
-      await updateUserSubscriptionStatus(subId, nextStatus, demoMode);
+      await updateUserSubscriptionStatus(subId, nextStatus);
       setToast(`Subscription updated to ${nextStatus}`);
       await load();
     } catch (err) {
@@ -48,15 +46,12 @@ export default function SubscriptionsPromosPage() {
     setSaving(true);
     setError("");
     try {
-      await saveSubscriptionPlan(
-        {
-          ...editingPlan,
-          weekly_price: Number(editingPlan.weekly_price),
-          biweekly_price: Number(editingPlan.biweekly_price),
-          mrp: Number(editingPlan.mrp),
-        },
-        demoMode
-      );
+      await saveSubscriptionPlan({
+        ...editingPlan,
+        weekly_price: Number(editingPlan.weekly_price),
+        biweekly_price: Number(editingPlan.biweekly_price),
+        mrp: Number(editingPlan.mrp),
+      });
       setToast(`Saved plan "${editingPlan.name}"`);
       setEditingPlan(null);
       await load();
@@ -73,17 +68,14 @@ export default function SubscriptionsPromosPage() {
     setSaving(true);
     setError("");
     try {
-      await savePromoCode(
-        {
-          ...editingPromo,
-          code: editingPromo.code.trim().toUpperCase(),
-          value: Number(editingPromo.value),
-          min_order: Number(editingPromo.min_order || 0),
-          max_discount: editingPromo.max_discount ? Number(editingPromo.max_discount) : null,
-          expires_at: editingPromo.expires_at || null,
-        },
-        demoMode
-      );
+      await savePromoCode({
+        ...editingPromo,
+        code: editingPromo.code.trim().toUpperCase(),
+        value: Number(editingPromo.value),
+        min_order: Number(editingPromo.min_order || 0),
+        max_discount: editingPromo.max_discount ? Number(editingPromo.max_discount) : null,
+        expires_at: editingPromo.expires_at || null,
+      });
       setToast(`Saved promo code ${editingPromo.code.toUpperCase()}`);
       setEditingPromo(null);
       await load();
@@ -97,7 +89,7 @@ export default function SubscriptionsPromosPage() {
   async function handleDeletePromo(code) {
     if (!window.confirm(`Delete promo code "${code}"?`)) return;
     try {
-      await deletePromoCode(code, demoMode);
+      await deletePromoCode(code);
       setToast(`Deleted promo ${code}`);
       await load();
     } catch (err) {

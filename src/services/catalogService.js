@@ -1,7 +1,6 @@
-import { CATEGORIES } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
 import { supabase, resolveMediaUrl } from "@/lib/supabase";
-import { ServiceError, simulateRequest } from "./apiClient";
+import { useCartStore } from "@/store/useCartStore";
+import { ServiceError } from "./apiClient";
 
 function mapCategoryRow(row) {
   return {
@@ -61,21 +60,21 @@ async function fetchCategoriesSource() {
   if (categoriesPromise) return categoriesPromise;
 
   categoriesPromise = (async () => {
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("categories")
-          .select("*")
-          .order("sort_order", { ascending: true });
-        if (!error && Array.isArray(data) && data.length > 0) {
-          categoriesCache = data.map(mapCategoryRow);
-          return categoriesCache;
-        }
-      } catch {
-        // Fallback to local categories
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    categoriesCache = CATEGORIES;
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if (error) {
+      throw new ServiceError(
+        error.message || "Could not load categories from database.",
+        500,
+        true
+      );
+    }
+    categoriesCache = (data ?? []).map(mapCategoryRow);
     return categoriesCache;
   })();
 
@@ -91,24 +90,23 @@ async function fetchProductsSource() {
   if (productsPromise) return productsPromise;
 
   productsPromise = (async () => {
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("products")
-          .select("*, product_variants(*)")
-          .eq("is_active", true);
-        if (!error && Array.isArray(data) && data.length > 0) {
-          const mapped = data.map(mapProductRow).filter((p) => p.variants.length > 0);
-          if (mapped.length > 0) {
-            productsCache = mapped;
-            return productsCache;
-          }
-        }
-      } catch {
-        // Fallback to local products
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    productsCache = PRODUCTS;
+    const { data, error } = await supabase
+      .from("products")
+      .select("*, product_variants(*)")
+      .eq("is_active", true);
+    if (error) {
+      throw new ServiceError(
+        error.message || "Could not load products from database.",
+        500,
+        true
+      );
+    }
+    const mapped = (data ?? []).map(mapProductRow).filter((p) => p.variants.length > 0);
+    productsCache = mapped;
+    useCartStore.getState().setCatalogProducts(mapped);
     return productsCache;
   })();
 
@@ -159,12 +157,6 @@ export const catalogService = {
   },
 
   async getProducts(params = {}) {
-    if (params.simulateError) {
-      return simulateRequest(() => {
-        throw new ServiceError("Could not refresh today's harvest catalog.", 503, true);
-      });
-    }
-
     let results = [...(await fetchProductsSource())];
 
     if (params.categorySlug && params.categorySlug !== "all") {
@@ -259,23 +251,25 @@ export const catalogService = {
   },
 
   async getProductBySlug(slug) {
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("products")
-          .select("*, product_variants(*)")
-          .eq("slug", slug)
-          .eq("is_active", true)
-          .maybeSingle();
-        if (!error && data) {
-          const mapped = mapProductRow(data);
-          if (mapped.variants.length > 0) return mapped;
-        }
-      } catch {
-        // Fallback below
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    return PRODUCTS.find((p) => p.slug === slug);
+    const { data, error } = await supabase
+      .from("products")
+      .select("*, product_variants(*)")
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (error) {
+      throw new ServiceError(
+        error.message || "Could not load product from database.",
+        500,
+        true
+      );
+    }
+    if (!data) return null;
+    const mapped = mapProductRow(data);
+    return mapped.variants.length > 0 ? mapped : null;
   },
 
   async getRelatedProducts(product) {

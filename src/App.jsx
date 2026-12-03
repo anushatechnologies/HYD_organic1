@@ -6,6 +6,7 @@ import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { LocationModal } from "@/components/location/LocationModal";
 import { AuthModal } from "@/components/auth/AuthModal";
+import { catalogService, locationService } from "@/services";
 import { useAuthStore } from "@/store/useAuthStore";
 import { ErrorState, ProductGridSkeleton } from "@/components/common/StateFeedback";
 import HomePage from "@/pages/HomePage";
@@ -70,6 +71,8 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = initAuth();
+    catalogService.getProducts().catch(() => {});
+    locationService.getServiceableLocations().catch(() => {});
     return () => unsubscribe?.();
   }, [initAuth]);
 

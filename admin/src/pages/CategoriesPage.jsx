@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { AlertCircle, CheckCircle2, Plus, Trash2, Upload, X } from "lucide-react";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { slugify } from "@/lib/format";
 import { resolveMediaUrl } from "@/lib/supabase";
@@ -18,7 +17,7 @@ function createBlankCategory(count) {
     name: "",
     local_subtitle: "",
     description: "",
-    image: "/images/cat-vegetables.jpg",
+    image: "",
     accent_color: "#E2EBD4",
     featured: true,
     sort_order: count + 1,
@@ -26,8 +25,7 @@ function createBlankCategory(count) {
 }
 
 export default function CategoriesPage() {
-  const { demoMode } = useAdminAuth();
-  const fetcher = useCallback(() => listCategories(demoMode), [demoMode]);
+  const fetcher = useCallback(() => listCategories(), []);
   const { data: categories, loading, error, setError, reload: load } = useAdminQuery(
     fetcher,
     []
@@ -42,7 +40,7 @@ export default function CategoriesPage() {
     if (!file || !editing) return;
     setUploading(true);
     try {
-      const res = await uploadStorageMedia(file, "categories", demoMode);
+      const res = await uploadStorageMedia(file, "categories");
       setEditing((prev) => ({ ...prev, image: res.name }));
     } catch (err) {
       setError(err.message || "Upload failed.");
@@ -66,7 +64,7 @@ export default function CategoriesPage() {
         description: editing.description.trim(),
         sort_order: Number(editing.sort_order ?? 0),
       };
-      await saveCategory(payload, demoMode);
+      await saveCategory(payload);
       setToast(`Saved category "${payload.name}"`);
       setEditing(null);
       await load();
@@ -80,7 +78,7 @@ export default function CategoriesPage() {
   async function handleDelete(cat) {
     if (!window.confirm(`Delete category "${cat.name}"?`)) return;
     try {
-      await deleteCategory(cat.id, demoMode);
+      await deleteCategory(cat.id);
       setToast(`Deleted "${cat.name}"`);
       await load();
     } catch (err) {

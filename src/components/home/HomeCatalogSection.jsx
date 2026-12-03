@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES } from "@/data/categories";
 import { catalogService } from "@/services";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ErrorState, ProductGridSkeleton } from "@/components/common/StateFeedback";
 
 export function HomeCatalogSection() {
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -24,6 +24,19 @@ export function HomeCatalogSection() {
     setError(null);
     setReloadKey((k) => k + 1);
   };
+
+  useEffect(() => {
+    let active = true;
+    catalogService
+      .getCategories()
+      .then((cats) => {
+        if (active) setCategories(cats);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -49,7 +62,7 @@ export function HomeCatalogSection() {
 
   const filterTabs = [
     { slug: "all", name: "Featured Harvest" },
-    ...CATEGORIES.slice(0, 5).map((c) => ({ slug: c.slug, name: c.name })),
+    ...categories.slice(0, 5).map((c) => ({ slug: c.slug, name: c.name })),
   ];
 
   return (

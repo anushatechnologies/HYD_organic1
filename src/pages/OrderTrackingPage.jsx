@@ -4,14 +4,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
-  FastForward,
   MapPin,
   Phone,
   RotateCcw,
   Truck,
   XCircle,
 } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { orderService } from "@/services";
 import { useCartStore } from "@/store/useCartStore";
 import { formatINR } from "@/lib/utils";
@@ -60,17 +58,6 @@ export default function OrderTrackingPage() {
     };
   }, [id, reloadKey]);
 
-  const handleAdvanceStatus = async () => {
-    if (!order) return;
-    setUpdating(true);
-    try {
-      const updated = await orderService.advanceOrderStatus(order.id);
-      setOrder(updated);
-    } finally {
-      setUpdating(false);
-    }
-  };
-
   const handleCancelOrder = async () => {
     if (!order) return;
     setUpdating(true);
@@ -87,13 +74,8 @@ export default function OrderTrackingPage() {
   const handleReorder = () => {
     if (!order) return;
     for (const item of order.items) {
-      const product = PRODUCTS.find((p) => p.id === item.productId);
-      if (!product) continue;
-      const variant =
-        product.variants.find((v) => v.weightLabel === item.weightLabel) ??
-        product.variants[0];
-      if (variant) {
-        addItem(product.id, variant.id, item.quantity);
+      if (item.productId && item.variantId) {
+        addItem(item.productId, item.variantId, item.quantity);
       }
     }
     openDrawer();
@@ -238,18 +220,6 @@ export default function OrderTrackingPage() {
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[#EFECE0] pt-4">
-              {isActive && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={updating}
-                  onClick={handleAdvanceStatus}
-                  className="gap-1.5"
-                >
-                  <FastForward className="h-3.5 w-3.5" />
-                  Simulate Next Stage
-                </Button>
-              )}
               <Button size="sm" variant="outline" onClick={handleReorder} className="gap-1.5">
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reorder Items

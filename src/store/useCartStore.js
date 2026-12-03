@@ -1,13 +1,16 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { PRODUCTS } from "@/data/products";
-import { FREE_DELIVERY_THRESHOLD, STANDARD_DELIVERY_FEE } from "@/data/locations";
 
-export function computeCartTotals(items, location = null, appliedPromo = null) {
+export function computeCartTotals(
+  items,
+  location = null,
+  appliedPromo = null,
+  catalogProducts = []
+) {
   const detailedItems = [];
 
   for (const item of items) {
-    const product = PRODUCTS.find((p) => p.id === item.productId);
+    const product = catalogProducts.find((p) => p.id === item.productId);
     if (!product) continue;
     const variant =
       product.variants.find((v) => v.id === item.variantId) ?? product.variants[0];
@@ -23,6 +26,7 @@ export function computeCartTotals(items, location = null, appliedPromo = null) {
   }
 
   const totalQuantity = detailedItems.reduce((sum, i) => sum + i.quantity, 0);
+  const rawQuantity = items.reduce((sum, i) => sum + i.quantity, 0);
   const subtotal = detailedItems.reduce((sum, i) => sum + i.lineTotal, 0);
   const mrpTotal = detailedItems.reduce((sum, i) => sum + i.lineMrpTotal, 0);
   const itemSavings = Math.max(0, mrpTotal - subtotal);
@@ -39,16 +43,19 @@ export function computeCartTotals(items, location = null, appliedPromo = null) {
     }
   }
 
-  const freeDeliveryThreshold =
-    location?.minOrderFreeDelivery ?? FREE_DELIVERY_THRESHOLD;
-  const amountToFreeDelivery = Math.max(0, freeDeliveryThreshold - subtotal);
+  const freeDeliveryThreshold = location?.minOrderFreeDelivery ?? 0;
+  const standardFee = location?.standardDeliveryFee ?? 0;
+  const amountToFreeDelivery =
+    freeDeliveryThreshold > 0 ? Math.max(0, freeDeliveryThreshold - subtotal) : 0;
   const deliveryFee =
-    subtotal === 0 || subtotal >= freeDeliveryThreshold ? 0 : STANDARD_DELIVERY_FEE;
+    subtotal === 0 || (freeDeliveryThreshold > 0 && subtotal >= freeDeliveryThreshold)
+      ? 0
+      : standardFee;
   const grandTotal = Math.max(0, subtotal - promoDiscount + deliveryFee);
 
   return {
     detailedItems,
-    totalQuantity,
+    totalQuantity: detailedItems.length > 0 ? totalQuantity : rawQuantity,
     subtotal,
     mrpTotal,
     itemSavings,
@@ -64,10 +71,12 @@ export const useCartStore = create(
   persist(
     (set) => ({
       items: [],
+      catalogProducts: [],
       isDrawerOpen: false,
       appliedPromo: null,
       hasHydrated: true,
       setHasHydrated: (state) => set({ hasHydrated: state }),
+      setCatalogProducts: (catalogProducts) => set({ catalogProducts }),
 
       addItem: (productId, variantId, quantity = 1) =>
         set((state) => {
@@ -132,4 +141,3 @@ export const useCartStore = create(
     }
   )
 );
-

@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { AlertCircle, CheckCircle2, Plus, Trash2, X } from "lucide-react";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { formatINR } from "@/lib/format";
 import {
@@ -14,8 +13,7 @@ import {
 const EMPTY_ZONES = { locations: [], slots: [] };
 
 export default function ZonesSlotsPage() {
-  const { demoMode } = useAdminAuth();
-  const fetcher = useCallback(() => listZonesAndSlots(demoMode), [demoMode]);
+  const fetcher = useCallback(() => listZonesAndSlots(), []);
   const { data: zoneData, loading, error, setError, reload: load } = useAdminQuery(
     fetcher,
     EMPTY_ZONES
@@ -35,15 +33,12 @@ export default function ZonesSlotsPage() {
     setSaving(true);
     setError("");
     try {
-      await saveLocation(
-        {
-          ...editingLoc,
-          pincode: editingLoc.pincode.trim(),
-          min_order_free_delivery: Number(editingLoc.min_order_free_delivery || 499),
-          standard_delivery_fee: Number(editingLoc.standard_delivery_fee || 39),
-        },
-        demoMode
-      );
+      await saveLocation({
+        ...editingLoc,
+        pincode: editingLoc.pincode.trim(),
+        min_order_free_delivery: Number(editingLoc.min_order_free_delivery || 499),
+        standard_delivery_fee: Number(editingLoc.standard_delivery_fee || 39),
+      });
       setToast(`Saved pincode ${editingLoc.pincode}`);
       setEditingLoc(null);
       await load();
@@ -57,7 +52,7 @@ export default function ZonesSlotsPage() {
   async function handleDeleteLoc(pincode) {
     if (!window.confirm(`Remove pincode ${pincode}?`)) return;
     try {
-      await deleteLocation(pincode, demoMode);
+      await deleteLocation(pincode);
       setToast(`Removed pincode ${pincode}`);
       await load();
     } catch (err) {
@@ -71,14 +66,11 @@ export default function ZonesSlotsPage() {
     setSaving(true);
     setError("");
     try {
-      await saveDeliverySlot(
-        {
-          ...editingSlot,
-          fee: Number(editingSlot.fee || 0),
-          sort_order: Number(editingSlot.sort_order || 0),
-        },
-        demoMode
-      );
+      await saveDeliverySlot({
+        ...editingSlot,
+        fee: Number(editingSlot.fee || 0),
+        sort_order: Number(editingSlot.sort_order || 0),
+      });
       setToast(`Saved delivery slot "${editingSlot.time_range}"`);
       setEditingSlot(null);
       await load();
@@ -92,7 +84,7 @@ export default function ZonesSlotsPage() {
   async function handleDeleteSlot(slotId) {
     if (!window.confirm("Remove this delivery slot?")) return;
     try {
-      await deleteDeliverySlot(slotId, demoMode);
+      await deleteDeliverySlot(slotId);
       setToast("Removed delivery slot");
       await load();
     } catch (err) {

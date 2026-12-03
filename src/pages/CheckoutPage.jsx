@@ -12,7 +12,6 @@ import {
   Smartphone,
   Trash2,
 } from "lucide-react";
-import { HYDERABAD_LOCATIONS } from "@/data/locations";
 import { addressService, locationService, orderService } from "@/services";
 import { computeCartTotals, useCartStore } from "@/store/useCartStore";
 import { useLocationStore } from "@/store/useLocationStore";
@@ -37,13 +36,13 @@ const EMPTY_ADDR_FORM = {
   flatDoor: "",
   streetColony: "",
   landmark: "",
-  pincode: "500033",
+  pincode: "",
   isDefault: true,
 };
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const { items, appliedPromo, clearCart } = useCartStore();
+  const { items, catalogProducts, appliedPromo, clearCart } = useCartStore();
   const selectedLocation = useLocationStore((s) => s.selectedLocation);
   const setSelectedLocation = useLocationStore((s) => s.setSelectedLocation);
   const userId = useAuthStore((s) => s.user?.id ?? null);
@@ -51,6 +50,7 @@ export default function CheckoutPage() {
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState("");
   const [slots, setSlots] = useState([]);
+  const [serviceableLocations, setServiceableLocations] = useState([]);
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("upi");
 
@@ -64,7 +64,7 @@ export default function CheckoutPage() {
   const [addrForm, setAddrForm] = useState(EMPTY_ADDR_FORM);
   const [savingAddr, setSavingAddr] = useState(false);
 
-  const totals = computeCartTotals(items, selectedLocation, appliedPromo);
+  const totals = computeCartTotals(items, selectedLocation, appliedPromo, catalogProducts);
 
   const handleRetryCheckout = () => {
     setLoading(true);
@@ -77,13 +77,15 @@ export default function CheckoutPage() {
     Promise.all([
       addressService.getAddresses(),
       locationService.getDeliverySlots(),
+      locationService.getServiceableLocations(),
     ])
-      .then(([addrList, slotList]) => {
+      .then(([addrList, slotList, locList]) => {
         if (!active) return;
         setAddresses(addrList);
         const defaultAddr = addrList.find((a) => a.isDefault) ?? addrList[0];
         if (defaultAddr) setSelectedAddressId(defaultAddr.id);
         setSlots(slotList);
+        setServiceableLocations(locList);
         if (slotList[1]) {
           setSelectedSlotId(slotList[1].id);
         } else if (slotList[0]) {
@@ -106,7 +108,7 @@ export default function CheckoutPage() {
   const openNewAddressModal = () => {
     setAddrForm({
       ...EMPTY_ADDR_FORM,
-      pincode: selectedLocation.pincode,
+      pincode: selectedLocation?.pincode || serviceableLocations[0]?.pincode || "",
     });
     setAddrModalOpen(true);
   };
@@ -131,8 +133,12 @@ export default function CheckoutPage() {
     setSavingAddr(true);
     try {
       const matchedLoc =
-        HYDERABAD_LOCATIONS.find((l) => l.pincode === addrForm.pincode) ??
-        HYDERABAD_LOCATIONS[0];
+        serviceableLocations.find((l) => l.pincode === addrForm.pincode) ??
+        serviceableLocations[0];
+      if (!matchedLoc) {
+        setSubmitError("No serviceable Hyderabad pincodes loaded.");
+        return;
+      }
       const updated = await addressService.saveAddress({
         id: addrForm.id,
         label: addrForm.label,
@@ -648,7 +654,7 @@ export default function CheckoutPage() {
                   onChange={(e) => setAddrForm((p) => ({ ...p, pincode: e.target.value }))}
                   className="h-10 w-full rounded-xl border border-[#DDD9C8] bg-white px-3 text-sm text-[#1B2A20] focus:border-[#244D34] focus:outline-none"
                 >
-                  {HYDERABAD_LOCATIONS.map((loc) => (
+                  {serviceableLocations.map((loc) => (
                     <option key={loc.pincode} value={loc.pincode}>
                       {loc.area} ({loc.pincode})
                     </option>

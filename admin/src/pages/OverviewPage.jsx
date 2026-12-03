@@ -11,7 +11,6 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { OrderStatusBadge } from "@/components/StatusBadge";
-import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminQuery } from "@/hooks/useAdminQuery";
 import { ORDER_STATUS_META, formatDateTime, formatINR } from "@/lib/format";
 import { fetchDashboardSnapshot } from "@/services/adminService";
@@ -25,8 +24,7 @@ const EMPTY_SNAPSHOT = {
 };
 
 export default function OverviewPage() {
-  const { demoMode } = useAdminAuth();
-  const fetcher = useCallback(() => fetchDashboardSnapshot(demoMode), [demoMode]);
+  const fetcher = useCallback(() => fetchDashboardSnapshot(), []);
   const { data: snapshot, loading, error, reload: load } = useAdminQuery(
     fetcher,
     EMPTY_SNAPSHOT

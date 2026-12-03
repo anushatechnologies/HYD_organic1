@@ -1,18 +1,5 @@
-import { SEED_SUBSCRIPTIONS } from "@/data/seedOrders";
-import { SUBSCRIPTION_PLANS } from "@/data/subscriptions";
 import { supabase, resolveMediaUrl } from "@/lib/supabase";
-import { readStorage, simulateRequest, writeStorage } from "./apiClient";
-
-const SUBSCRIPTIONS_KEY = "hyd_organic_subscriptions_v1";
-
-function loadLocalSubscriptions() {
-  const stored = readStorage(SUBSCRIPTIONS_KEY, null);
-  if (!stored) {
-    writeStorage(SUBSCRIPTIONS_KEY, SEED_SUBSCRIPTIONS);
-    return SEED_SUBSCRIPTIONS;
-  }
-  return stored;
-}
+import { ServiceError } from "./apiClient";
 
 function mapPlanRow(row) {
   return {
@@ -53,12 +40,8 @@ function mapUserSubscriptionRow(row) {
 
 async function getAuthedUser() {
   if (!supabase) return null;
-  try {
-    const { data } = await supabase.auth.getUser();
-    return data?.user ?? null;
-  } catch {
-    return null;
-  }
+  const { data } = await supabase.auth.getUser();
+  return data?.user ?? null;
 }
 
 function computeNextDeliveryIsoDate(dayName) {
@@ -73,147 +56,121 @@ function computeNextDeliveryIsoDate(dayName) {
 
 export const subscriptionService = {
   async getPlans() {
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from("subscription_plans")
-          .select("*")
-          .eq("is_active", true);
-        if (!error && Array.isArray(data) && data.length > 0) {
-          return data.map(mapPlanRow);
-        }
-      } catch {
-        // Fallback to local plans
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    return SUBSCRIPTION_PLANS;
+    const { data, error } = await supabase
+      .from("subscription_plans")
+      .select("*")
+      .eq("is_active", true);
+    if (error) {
+      throw new ServiceError(error.message || "Unable to load subscription plans.", 500, true);
+    }
+    return (data ?? []).map(mapPlanRow);
   },
 
   async getActiveSubscriptions() {
-    const user = await getAuthedUser();
-    if (user && supabase) {
-      const { data, error } = await supabase
-        .from("user_subscriptions")
-        .select("*")
-        .eq("user_id", user.id)
-        .neq("status", "cancelled")
-        .order("created_at", { ascending: false });
-      if (!error && Array.isArray(data)) {
-        return data.map(mapUserSubscriptionRow);
-      }
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
     }
-    return simulateRequest(() => loadLocalSubscriptions(), { delayMs: 100 });
+    const user = await getAuthedUser();
+    if (!user) return [];
+
+    const { data, error } = await supabase
+      .from("user_subscriptions")
+      .select("*")
+      .eq("user_id", user.id)
+      .neq("status", "cancelled")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new ServiceError(error.message || "Unable to load subscriptions.", 500, true);
+    }
+    return (data ?? []).map(mapUserSubscriptionRow);
   },
 
   async createSubscription(input) {
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
+    }
+    const user = await getAuthedUser();
+    if (!user) {
+      throw new ServiceError("Please sign in to start a weekly subscription crate.", 401, false);
+    }
+
     const price =
       input.frequency === "weekly" ? input.plan.weeklyPrice : input.plan.biweeklyPrice;
 
-    const user = await getAuthedUser();
-    if (user && supabase) {
-      const { data, error } = await supabase
-        .from("user_subscriptions")
-        .insert({
-          user_id: user.id,
-          plan_id: input.plan.id,
-          plan_name: input.plan.name,
-          frequency: input.frequency,
-          delivery_day: input.deliveryDay,
-          delivery_slot_label: input.deliverySlotLabel,
-          excluded_items: input.excludedItems,
-          address_label: input.addressLabel,
-          pincode: input.pincode,
-          status: "active",
-          next_delivery_date: computeNextDeliveryIsoDate(input.deliveryDay),
-          price_per_delivery: price,
-        })
-        .select("*")
-        .single();
+    const { data, error } = await supabase
+      .from("user_subscriptions")
+      .insert({
+        user_id: user.id,
+        plan_id: input.plan.id,
+        plan_name: input.plan.name,
+        frequency: input.frequency,
+        delivery_day: input.deliveryDay,
+        delivery_slot_label: input.deliverySlotLabel,
+        excluded_items: input.excludedItems,
+        address_label: input.addressLabel,
+        pincode: input.pincode,
+        status: "active",
+        next_delivery_date: computeNextDeliveryIsoDate(input.deliveryDay),
+        price_per_delivery: price,
+      })
+      .select("*")
+      .single();
 
-      if (!error && data) {
-        return mapUserSubscriptionRow(data);
-      }
+    if (error || !data) {
+      throw new ServiceError(error?.message || "Could not create subscription.", 400, false);
     }
-
-    return simulateRequest(
-      () => {
-        const created = {
-          id: `act-sub-${Date.now()}`,
-          planId: input.plan.id,
-          planName: input.plan.name,
-          frequency: input.frequency,
-          deliveryDay: input.deliveryDay,
-          deliverySlotLabel: input.deliverySlotLabel,
-          excludedItems: input.excludedItems,
-          addressLabel: input.addressLabel,
-          pincode: input.pincode,
-          status: "active",
-          nextDeliveryDate: `Upcoming ${input.deliveryDay}`,
-          pricePerDelivery: price,
-          createdAt: new Date().toISOString(),
-        };
-        const current = loadLocalSubscriptions();
-        const updated = [created, ...current];
-        writeStorage(SUBSCRIPTIONS_KEY, updated);
-        return created;
-      },
-      { delayMs: 140 }
-    );
+    return mapUserSubscriptionRow(data);
   },
 
   async toggleSubscriptionStatus(id) {
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
+    }
     const user = await getAuthedUser();
-    if (user && supabase && /^[0-9a-f-]{36}$/i.test(id)) {
-      const { data: cur } = await supabase
-        .from("user_subscriptions")
-        .select("status")
-        .eq("id", id)
-        .eq("user_id", user.id)
-        .single();
-      if (cur) {
-        await supabase
-          .from("user_subscriptions")
-          .update({ status: cur.status === "active" ? "paused" : "active" })
-          .eq("id", id)
-          .eq("user_id", user.id);
-        return this.getActiveSubscriptions();
-      }
+    if (!user) {
+      throw new ServiceError("Please sign in to manage your subscription.", 401, false);
     }
 
-    return simulateRequest(
-      () => {
-        const current = loadLocalSubscriptions();
-        const updated = current.map((sub) =>
-          sub.id === id
-            ? { ...sub, status: sub.status === "active" ? "paused" : "active" }
-            : sub
-        );
-        writeStorage(SUBSCRIPTIONS_KEY, updated);
-        return updated;
-      },
-      { delayMs: 120 }
-    );
+    const { data: cur, error: readErr } = await supabase
+      .from("user_subscriptions")
+      .select("status")
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+    if (readErr || !cur) {
+      throw new ServiceError("Subscription not found.", 404, false);
+    }
+
+    const { error: updErr } = await supabase
+      .from("user_subscriptions")
+      .update({ status: cur.status === "active" ? "paused" : "active" })
+      .eq("id", id)
+      .eq("user_id", user.id);
+    if (updErr) throw new ServiceError(updErr.message, 400, false);
+
+    return this.getActiveSubscriptions();
   },
 
   async cancelSubscription(id) {
+    if (!supabase) {
+      throw new ServiceError("Supabase database is not configured.", 503, true);
+    }
     const user = await getAuthedUser();
-    if (user && supabase && /^[0-9a-f-]{36}$/i.test(id)) {
-      await supabase
-        .from("user_subscriptions")
-        .update({ status: "cancelled" })
-        .eq("id", id)
-        .eq("user_id", user.id);
-      return this.getActiveSubscriptions();
+    if (!user) {
+      throw new ServiceError("Please sign in to cancel your subscription.", 401, false);
     }
 
-    return simulateRequest(
-      () => {
-        const current = loadLocalSubscriptions();
-        const updated = current.filter((sub) => sub.id !== id);
-        writeStorage(SUBSCRIPTIONS_KEY, updated);
-        return updated;
-      },
-      { delayMs: 120 }
-    );
+    const { error } = await supabase
+      .from("user_subscriptions")
+      .update({ status: "cancelled" })
+      .eq("id", id)
+      .eq("user_id", user.id);
+    if (error) throw new ServiceError(error.message, 400, false);
+
+    return this.getActiveSubscriptions();
   },
 };

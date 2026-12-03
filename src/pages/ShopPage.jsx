@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, Sprout, X } from "lucide-react";
-import { CATEGORIES } from "@/data/categories";
 import { catalogService } from "@/services";
 import { ProductCard } from "@/components/product/ProductCard";
 import {
@@ -21,6 +20,7 @@ export default function ShopPage() {
   const [sortBy, setSortBy] = useState("featured");
   const [harvestedTodayOnly, setHarvestedTodayOnly] = useState(false);
 
+  const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -34,15 +34,18 @@ export default function ShopPage() {
 
   useEffect(() => {
     let active = true;
-    catalogService
-      .getProducts({
+    Promise.all([
+      catalogService.getCategories(),
+      catalogService.getProducts({
         categorySlug,
         search: searchQuery,
         harvestedTodayOnly,
         sort: sortBy,
-      })
-      .then((list) => {
+      }),
+    ])
+      .then(([cats, list]) => {
         if (!active) return;
+        setCategories(cats);
         setProducts(list);
         setLoading(false);
       })
@@ -76,7 +79,7 @@ export default function ShopPage() {
     setSearchParams(next, { replace: true });
   };
 
-  const activeCategoryObj = CATEGORIES.find((c) => c.slug === categorySlug);
+  const activeCategoryObj = categories.find((c) => c.slug === categorySlug);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -114,7 +117,7 @@ export default function ShopPage() {
           >
             All Aisles
           </button>
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const active = categorySlug === cat.slug;
             return (
               <button

@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/common/StateFeedback";
 export default function CartPage() {
   const {
     items,
+    catalogProducts,
     appliedPromo,
     updateQuantity,
     removeItem,
@@ -34,7 +35,7 @@ export default function CartPage() {
   const [promoError, setPromoError] = useState(null);
   const [promoLoading, setPromoLoading] = useState(false);
 
-  const totals = computeCartTotals(items, selectedLocation, appliedPromo);
+  const totals = computeCartTotals(items, selectedLocation, appliedPromo, catalogProducts);
 
   const handleApplyPromo = async (e) => {
     e.preventDefault();
@@ -57,7 +58,9 @@ export default function CartPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E1D2] pb-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#244D34]">
-            Delivering to {selectedLocation.area} ({selectedLocation.pincode})
+            {selectedLocation
+              ? `Delivering to ${selectedLocation.area} (${selectedLocation.pincode})`
+              : "Select your Hyderabad delivery area"}
           </p>
           <h1 className="mt-1 font-serif text-3xl font-semibold text-[#1B2A20]">
             Your Harvest Basket
@@ -98,8 +101,8 @@ export default function CartPage() {
                 <Truck className="h-4 w-4 shrink-0 text-[#244D34]" />
                 <span>
                   {totals.amountToFreeDelivery > 0
-                    ? `Add ${formatINR(totals.amountToFreeDelivery)} more to get FREE delivery in ${selectedLocation.area}.`
-                    : `Free Hyderabad delivery unlocked for ${selectedLocation.area}!`}
+                    ? `Add ${formatINR(totals.amountToFreeDelivery)} more to get FREE delivery${selectedLocation?.area ? ` in ${selectedLocation.area}` : ""}.`
+                    : `Free Hyderabad delivery unlocked${selectedLocation?.area ? ` for ${selectedLocation.area}` : ""}!`}
                 </span>
               </span>
               <Link to="/shop" className="shrink-0 text-xs font-semibold text-[#244D34] underline">

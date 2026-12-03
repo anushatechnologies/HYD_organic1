@@ -1,16 +1,37 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart, Trash2 } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
+import { catalogService } from "@/services";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import { ProductCard } from "@/components/product/ProductCard";
-import { EmptyState } from "@/components/common/StateFeedback";
+import { EmptyState, ProductGridSkeleton } from "@/components/common/StateFeedback";
 import { Button } from "@/components/ui/button";
 
 export default function WishlistPage() {
   const productIds = useWishlistStore((s) => s.productIds);
   const clearWishlist = useWishlistStore((s) => s.clearWishlist);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const savedProducts = PRODUCTS.filter((p) => productIds.includes(p.id));
+  useEffect(() => {
+    let active = true;
+    catalogService
+      .getProducts()
+      .then((list) => {
+        if (active) {
+          setProducts(list);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const savedProducts = products.filter((p) => productIds.includes(p.id));
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -38,7 +59,9 @@ export default function WishlistPage() {
       </div>
 
       <div className="mt-7">
-        {savedProducts.length === 0 ? (
+        {loading ? (
+          <ProductGridSkeleton count={4} />
+        ) : savedProducts.length === 0 ? (
           <EmptyState
             icon={<Heart className="h-7 w-7" />}
             title="Your wishlist is empty"
@@ -64,4 +87,3 @@ export default function WishlistPage() {
     </div>
   );
 }
-
