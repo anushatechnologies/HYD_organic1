@@ -22,11 +22,20 @@ export function ProductCard({ product }) {
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
 
   const cartItem = items.find(
-    (i) => i.productId === product.id && i.variantId === activeVariant.id
+    (i) => i.productId === product.id && i.variantId === activeVariant?.id
   );
   const quantity = cartItem?.quantity ?? 0;
-  const discount = calculateDiscountPercent(activeVariant.mrp, activeVariant.price);
+  const discount = activeVariant
+    ? calculateDiscountPercent(activeVariant.mrp, activeVariant.price)
+    : 0;
   const isWishlisted = wishlistedIds.includes(product.id);
+  const regionLabel = (
+    product.sourcing?.region ||
+    product.sourcing?.farmRegion ||
+    "Telangana Farms"
+  ).split(",")[0];
+
+  if (!activeVariant) return null;
 
   return (
     <motion.article
@@ -40,7 +49,7 @@ export function ProductCard({ product }) {
         <div className="relative aspect-square overflow-hidden rounded-xl bg-[#F4F2E8]">
           <Link to={`/product/${product.slug}`} className="block h-full w-full">
             <img
-              src={product.images[0]}
+              src={product.images?.[0] || "/images/cat-vegetables.jpg"}
               alt={product.name}
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -79,7 +88,7 @@ export function ProductCard({ product }) {
         <div className="mt-3 space-y-1">
           <div className="flex items-center justify-between gap-1">
             <span className="truncate text-[11px] font-medium uppercase tracking-wider text-[#5B6960]">
-              {product.sourcing.region.split(",")[0]}
+              {regionLabel}
             </span>
             {product.harvestedToday && (
               <span className="shrink-0 text-[11px] font-medium text-[#244D34]">

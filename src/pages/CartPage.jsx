@@ -120,7 +120,7 @@ export default function CartPage() {
                   className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F2E8]"
                 >
                   <img
-                    src={product.images[0]}
+                    src={product.images?.[0] || "/images/cat-vegetables.jpg"}
                     alt={product.name}
                     className="h-full w-full object-cover"
                   />
@@ -134,7 +134,8 @@ export default function CartPage() {
                     {product.name}
                   </Link>
                   <p className="text-xs text-[#5B6960]">
-                    {variant.weightLabel} · {product.sourcing.region}
+                    {variant.weightLabel}
+                    {product.sourcing?.region ? ` · ${product.sourcing.region}` : ""}
                   </p>
                   <div className="mt-1.5 flex items-baseline gap-2">
                     <span className="text-sm font-semibold text-[#244D34]">

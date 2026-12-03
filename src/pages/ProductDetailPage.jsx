@@ -153,7 +153,7 @@ export default function ProductDetailPage() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-[#E2EBD4] px-3 py-1 text-xs font-semibold text-[#1E3E2A]">
               <MapPin className="h-3.5 w-3.5" />
-              {product.sourcing.region}
+              {product.sourcing?.region || product.sourcing?.farmRegion || "Hyderabad Farms"}
             </span>
             {product.harvestedToday && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#F3F0E3] px-3 py-1 text-xs font-medium text-[#244D34]">
@@ -339,25 +339,33 @@ export default function ProductDetailPage() {
                       Partner Grower
                     </p>
                     <p className="mt-0.5 font-serif text-lg font-semibold text-[#1B2A20]">
-                      {product.sourcing.farmName}
+                      {product.sourcing?.farmName || "Hyd Organic Partner Farm"}
                     </p>
-                    <p className="text-xs text-[#244D34]">{product.sourcing.region}</p>
+                    <p className="text-xs text-[#244D34]">
+                      {product.sourcing?.region || "Telangana"}
+                    </p>
                   </div>
-                  <span className="rounded-full bg-[#E2EBD4] px-3 py-1 text-xs font-semibold text-[#1E3E2A]">
-                    ~{product.sourcing.distanceFromHydKm} km from Hyd
-                  </span>
+                  {product.sourcing?.distanceFromHydKm && (
+                    <span className="rounded-full bg-[#E2EBD4] px-3 py-1 text-xs font-semibold text-[#1E3E2A]">
+                      ~{product.sourcing.distanceFromHydKm} km from Hyd
+                    </span>
+                  )}
                 </div>
-                <div className="flex items-start gap-2 rounded-xl bg-[#FAF9F2] p-3 text-xs text-[#435247]">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#244D34]" />
-                  <div>
-                    <strong className="text-[#1B2A20]">Harvest Window: </strong>
-                    {product.sourcing.harvestWindow}
+                {product.sourcing?.harvestWindow && (
+                  <div className="flex items-start gap-2 rounded-xl bg-[#FAF9F2] p-3 text-xs text-[#435247]">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#244D34]" />
+                    <div>
+                      <strong className="text-[#1B2A20]">Harvest Window: </strong>
+                      {product.sourcing.harvestWindow}
+                    </div>
                   </div>
-                </div>
-                <p className="text-sm leading-relaxed text-[#435247]">
-                  <strong className="text-[#1B2A20]">Growing Practice: </strong>
-                  {product.sourcing.practiceNote}
-                </p>
+                )}
+                {product.sourcing?.practiceNote && (
+                  <p className="text-sm leading-relaxed text-[#435247]">
+                    <strong className="text-[#1B2A20]">Growing Practice: </strong>
+                    {product.sourcing.practiceNote}
+                  </p>
+                )}
               </div>
             </TabsContent>
 

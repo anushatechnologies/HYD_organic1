@@ -27,6 +27,15 @@ function mapProductRow(row) {
       sku: v.sku,
     }));
 
+  const rawSourcing = row.sourcing ?? {};
+  const sourcing = {
+    ...rawSourcing,
+    region: rawSourcing.region ?? rawSourcing.farmRegion ?? "",
+    farmName: rawSourcing.farmName ?? "",
+    harvestWindow: rawSourcing.harvestWindow ?? "",
+    practiceNote: rawSourcing.practiceNote ?? "",
+  };
+
   return {
     id: row.id,
     slug: row.slug,
@@ -41,8 +50,8 @@ function mapProductRow(row) {
     tags: row.tags ?? [],
     ingredients: row.ingredients ?? [],
     nutrition: Array.isArray(row.nutrition) ? row.nutrition : [],
-    sourcing: row.sourcing ?? {},
-    storageTips: row.storage_tips,
+    sourcing,
+    storageTips: row.storage_tips ?? "",
     isFeatured: Boolean(row.is_featured),
     isBestseller: Boolean(row.is_bestseller),
     isSeasonal: Boolean(row.is_seasonal),
