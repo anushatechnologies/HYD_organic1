@@ -1,14 +1,18 @@
 import { create } from "zustand";
 
-let openClerkModalFn = null;
-let signOutClerkFn = null;
+let clerkHandlers = {
+  signOut: null,
+  signInWithPassword: null,
+  verifySignInCode: null,
+  signUpWithPassword: null,
+  verifySignUpCode: null,
+};
 
-export function registerClerkHandlers({ openSignIn, signOut }) {
-  openClerkModalFn = typeof openSignIn === "function" ? openSignIn : null;
-  signOutClerkFn = typeof signOut === "function" ? signOut : null;
+export function registerClerkHandlers(handlers) {
+  clerkHandlers = { ...clerkHandlers, ...handlers };
 }
 
-export const useAuthStore = create((set, get) => ({
+export const useAuthStore = create((set) => ({
   user: null,
   initialized: false,
   clerkFailed: false,
@@ -22,24 +26,41 @@ export const useAuthStore = create((set, get) => ({
       ...(user ? { isAuthModalOpen: false } : {}),
     }),
 
-  openAuthModal: () => {
-    const { clerkFailed } = get();
-    if (!clerkFailed && openClerkModalFn) {
-      openClerkModalFn();
-      return;
+  openAuthModal: () => set({ isAuthModalOpen: true }),
+  closeAuthModal: () => set({ isAuthModalOpen: false }),
+  initAuth: () => () => { },
+
+  signInWithPassword: async (email, password) => {
+    if (!clerkHandlers.signInWithPassword) {
+      throw new Error("Clerk sign-in is unavailable in this environment.");
     }
-    set({ isAuthModalOpen: true });
+    return clerkHandlers.signInWithPassword(email, password);
   },
 
-  closeAuthModal: () => set({ isAuthModalOpen: false }),
+  verifySignInCode: async (code) => {
+    if (!clerkHandlers.verifySignInCode) {
+      throw new Error("Clerk verification is unavailable.");
+    }
+    return clerkHandlers.verifySignInCode(code);
+  },
 
-  initAuth: () => {
-    return () => {};
+  signUpWithPassword: async (email, password, fullName, phone) => {
+    if (!clerkHandlers.signUpWithPassword) {
+      throw new Error("Clerk sign-up is unavailable in this environment.");
+    }
+    return clerkHandlers.signUpWithPassword(email, password, fullName, phone);
+  },
+
+  verifySignUpCode: async (code) => {
+    if (!clerkHandlers.verifySignUpCode) {
+      throw new Error("Clerk verification is unavailable.");
+    }
+    return clerkHandlers.verifySignUpCode(code);
   },
 
   signOut: async () => {
-    if (signOutClerkFn) {
-      await signOutClerkFn();
+    if (clerkHandlers.signOut) {
+      await clerkHandlers.signOut();
     }
     set({ user: null });
   },
